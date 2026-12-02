@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Engineer Tracker</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e3e6eb;
+    --accent: #0a66c2; --accent-text: #fff; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+    --chip: #eef2f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115; --panel: #181b21; --text: #e6e8eb; --muted: #9aa1ac; --border: #2a2f38;
+      --accent: #4c9be8; --accent-text: #0f1115; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --chip: #232833;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --panel: #181b21; --text: #e6e8eb; --muted: #9aa1ac; --border: #2a2f38;
+    --accent: #4c9be8; --accent-text: #0f1115; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --chip: #232833;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  header small { color: var(--muted); }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  textarea, input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; }
+  textarea { resize: vertical; }
+  button { padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; white-space: nowrap; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:hover { filter: brightness(0.96); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; min-width: 160px; }
+  .msg { color: var(--muted); font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer; min-width: 92px; }
+  .stat b { display: block; font-size: 18px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .stat.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--chip); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); white-space: nowrap; }
+  .s-New { color: var(--muted); }
+  .s-Contacted, .s-Replied { color: var(--accent); }
+  .s-Screening, .s-Docs { color: var(--warn); }
+  .s-Onboarded { color: var(--ok); font-weight: 600; }
+  .s-Declined { color: var(--bad); }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip { font-size: 11px; background: var(--chip); padding: 1px 6px; border-radius: 4px; }
+  .due { color: var(--bad); font-weight: 600; }
+  .empty { text-align: center; color: var(--muted); padding: 30px; }
+  a { color: var(--accent); }
+  /* drawer */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; }
+  .overlay.open { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(560px, 100%); background: var(--panel); border-left: 1px solid var(--border); overflow-y: auto; padding: 18px; transform: translateX(100%); transition: transform .2s; }
+  .overlay.open .drawer { transform: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid .full { grid-column: 1 / -1; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skills label, .checklist label { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-size: 13px; margin: 0; background: var(--chip); padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  .skills input, .checklist input { width: auto; }
+  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .checklist label { background: none; padding: 2px 0; }
+  h3 { font-size: 13px; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .progress { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .progress div { height: 100%; background: var(--ok); }
+  @media (max-width: 640px) {
+    .grid, .checklist { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Field Engineer Tracker</h1>
+    <small>Hands &amp; Feet / Smart Hands bench — paste LinkedIn URLs, contact, onboard</small>
+  </div>
+  <div class="row">
+    <button id="exportCsv">Export CSV</button>
+    <button id="exportJson">Backup JSON</button>
+    <button id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+    <button id="settingsBtn" title="Outreach sender settings">Settings</button>
+    <button id="themeBtn" title="Toggle light/dark">◐</button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <label for="urls">Paste LinkedIn profile URL(s) — one per line for bulk add</label>
+    <textarea id="urls" rows="3" placeholder="https://www.linkedin.com/in/jane-doe-1a2b3c/"></textarea>
+    <div class="row" style="margin-top:8px">
+      <input id="addLocation" class="grow" placeholder="Location (optional, applies to all pasted) e.g. Manchester">
+      <button class="primary" id="addBtn">Add candidate(s)</button>
+    </div>
+    <div class="msg" id="addMsg"></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <input id="q" class="grow" placeholder="Search name, location, notes, skills…">
+      <select id="fSkill" style="width:auto"></select>
+      <select id="fCountry" style="width:auto"></select>
+      <label style="display:inline-flex;gap:5px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" id="fDue" style="width:auto"> Follow-ups due</label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Name</th><th>Location</th><th class="hide-sm">Skills</th><th>Status</th><th class="hide-sm">Rate</th><th class="hide-sm">Follow-up</th><th></th>
+        </tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="drawer" id="drawer"></div>
+</div>
+
+<script>
+const STORE = 'ncons.fieldEngineers.v1';
+const SETTINGS = 'ncons.fieldEngineers.settings';
+const STATUSES = ['New', 'Contacted', 'Replied', 'Screening', 'Docs pending', 'Onboarded', 'Declined'];
+const SKILLS = ['Rack & stack', 'Structured cabling', 'Fibre', 'Hardware swap', 'Server build', 'Network (CCNA)', 'Wi-Fi survey', 'Desktop / EUC', 'POS / retail', 'Data centre', 'Telecoms', 'Site survey'];
+const CHECKS = ['CV received', 'Right to work', 'ID verified', 'Insurance (PL/PI)', 'Ltd co / IR35 status', 'Rate agreed', 'NDA signed', 'Own tools & transport', 'Supplier portal account', 'Added to dispatch list'];
+
+const ls = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let data = ls.get(STORE, []);
+let settings = ls.get(SETTINGS, { sender: 'Kiruban', company: 'N Consulting' });
+let filterStatus = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+const save = () => { ls.set(STORE, data); render(); };
+
+// --- LinkedIn URL handling ---
+function normalise(raw) {
+  const m = raw.trim().match(/linkedin\.com\/in\/([^/?#\s]+)/i);
+  if (!m) return null;
+  const slug = decodeURIComponent(m[1]).toLowerCase();
+  return { slug, url: `https://www.linkedin.com/in/${encodeURIComponent(slug)}/` };
+}
+function nameFromSlug(slug) {
+  const parts = slug.split('-').filter(p => p && !/\d/.test(p));
+  return parts.slice(0, 3).map(p => p[0].toUpperCase() + p.slice(1)).join(' ') || slug;
+}
+
+$('addBtn').onclick = () => {
+  const lines = $('urls').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  let added = 0, dupes = 0, bad = 0, last;
+  for (const line of lines) {
+    const n = normalise(line);
+    if (!n) { bad++; continue; }
+    if (data.some(c => c.slug === n.slug)) { dupes++; continue; }
+    last = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), slug: n.slug, url: n.url, name: nameFromSlug(n.slug),
+      location: $('addLocation').value.trim(), country: 'UK', email: '', phone: '', skills: [], rate: '', rateUnit: 'day',
+      currency: 'GBP', travel: '', availability: '', status: 'New', checks: {}, notes: '',
+      created: today(), contacted: '', followUp: '' };
+    data.unshift(last); added++;
+  }
+  $('addMsg').textContent = [added && `${added} added`, dupes && `${dupes} already in database`, bad && `${bad} not LinkedIn /in/ URLs`].filter(Boolean).join(' · ') || 'Paste at least one URL';
+  if (added) { $('urls').value = ''; save(); if (added === 1) openDrawer(last.id); }
+};
+
+// --- list rendering ---
+function filtered() {
+  const q = $('q').value.toLowerCase(), sk = $('fSkill').value, co = $('fCountry').value, due = $('fDue').checked;
+  return data.filter(c =>
+    (!filterStatus || c.status === filterStatus) &&
+    (!sk || c.skills.includes(sk)) &&
+    (!co || c.country === co) &&
+    (!due || (c.followUp && c.followUp <= today() && !['Onboarded', 'Declined'].includes(c.status))) &&
+    (!q || [c.name, c.location, c.country, c.notes, c.email, c.skills.join(' ')].join(' ').toLowerCase().includes(q)));
+}
+function render() {
+  // stats
+  const counts = Object.fromEntries(STATUSES.map(s => [s, data.filter(c => c.status === s).length]));
+  $('stats').innerHTML = `<div class="stat ${!filterStatus ? 'active' : ''}" data-s=""><b>${data.length}</b><span>All</span></div>` +
+    STATUSES.map(s => `<div class="stat ${filterStatus === s ? 'active' : ''}" data-s="${s}"><b>${counts[s]}</b><span>${s}</span></div>`).join('');
+  $('stats').querySelectorAll('.stat').forEach(el => el.onclick = () => { filterStatus = el.dataset.s; render(); });
+  // filter dropdowns
+  const keepSk = $('fSkill').value, keepCo = $('fCountry').value;
+  $('fSkill').innerHTML = '<option value="">All skills</option>' + SKILLS.map(s => `<option>${s}</option>`).join('');
+  const countries = [...new Set(data.map(c => c.country).filter(Boolean))].sort();
+  $('fCountry').innerHTML = '<option value="">All countries</option>' + countries.map(s => `<option>${esc(s)}</option>`).join('');
+  $('fSkill').value = keepSk; $('fCountry').value = countries.includes(keepCo) ? keepCo : '';
+  // rows
+  const rows = filtered();
+  $('list').innerHTML = rows.length ? rows.map(c => {
+    const done = CHECKS.filter(k => c.checks[k]).length;
+    const isDue = c.followUp && c.followUp <= today() && !['Onboarded', 'Declined'].includes(c.status);
+    return `<tr data-id="${c.id}">
+      <td><b>${esc(c.name)}</b><br><small style="color:var(--muted)">${done}/${CHECKS.length} onboarding</small></td>
+      <td>${esc(c.location)}${c.location && c.country ? ', ' : ''}${esc(c.country)}</td>
+      <td class="hide-sm"><div class="chips">${c.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></td>
+      <td><span class="badge s-${c.status.split(' ')[0]}">${c.status}</span></td>
+      <td class="hide-sm">${c.rate ? `${esc(c.currency)} ${esc(c.rate)}/${c.rateUnit}` : ''}</td>
+      <td class="hide-sm ${isDue ? 'due' : ''}">${esc(c.followUp)}</td>
+      <td><a href="${esc(c.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LinkedIn ↗</a></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty">${data.length ? 'No matches for these filters' : 'No candidates yet — paste a LinkedIn URL above'}</td></tr>`;
+  $('list').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => openDrawer(tr.dataset.id));
+}
+['q', 'fSkill', 'fCountry', 'fDue'].forEach(id => $(id).addEventListener('input', render));
+
+// --- outreach message ---
+function outreach(c) {
+  const first = (c.name || '').split(' ')[0] || 'there';
+  const where = c.location ? ` in and around ${c.location}` : '';
+  return `Hi ${first},
+
+I'm ${settings.sender} from ${settings.company}. We deliver Hands & Feet / Smart Hands field engineering for enterprise clients — rack & stack, structured cabling, hardware swaps, site surveys and break-fix dispatches.
+
+We're building a vetted bench of local field engineers${where} for ad-hoc and scheduled jobs, paid on agreed day/hourly rates. Your background looks a great fit.
+
+Would you be open to a quick 10-minute call this week to discuss?
+
+Thanks,
+${settings.sender}`;
+}
+
+// --- drawer / edit ---
+function openDrawer(id) {
+  const c = data.find(x => x.id === id); if (!c) return;
+  const done = CHECKS.filter(k => c.checks[k]).length;
+  $('drawer').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0;font-size:18px">${esc(c.name)}</h2>
+      <button id="closeD">✕</button>
+    </div>
+    <p style="margin:4px 0 12px"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a></p>
+    <div class="grid">
+      <div><label>Name</label><input data-f="name" value="${esc(c.name)}"></div>
+      <div><label>Status</label><select data-f="status">${STATUSES.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label>Location / city</label><input data-f="location" value="${esc(c.location)}"></div>
+      <div><label>Country</label><input data-f="country" value="${esc(c.country)}"></div>
+      <div><label>Email</label><input data-f="email" type="email" value="${esc(c.email)}"></div>
+      <div><label>Phone</label><input data-f="phone" value="${esc(c.phone)}"></div>
+      <div><label>Rate</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <select data-f="currency" style="width:80px">${['GBP', 'EUR', 'USD'].map(s => `<option ${s === c.currency ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          <input data-f="rate" value="${esc(c.rate)}" placeholder="250">
+          <select data-f="rateUnit" style="width:80px">${['day', 'hour'].map(s => `<option ${s === c.rateUnit ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        </div></div>
+      <div><label>Travel radius</label><input data-f="travel" value="${esc(c.travel)}" placeholder="e.g. 50 miles"></div>
+      <div><label>Availability</label><input data-f="availability" value="${esc(c.availability)}" placeholder="e.g. weekdays, 24h callout"></div>
+      <div><label>Next follow-up</label><input data-f="followUp" type="date" value="${esc(c.followUp)}"></div>
+      <div class="full"><label>Skills</label><div class="skills">${SKILLS.map(s => `<label><input type="checkbox" data-skill="${s}" ${c.skills.includes(s) ? 'checked' : ''}>${s}</label>`).join('')}</div></div>
+      <div class="full"><label>Notes</label><textarea data-f="notes" rows="3">${esc(c.notes)}</textarea></div>
+    </div>
+
+    <h3>Outreach</h3>
+    <textarea id="outMsg" rows="9">${esc(outreach(c))}</textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="copyOpen">Copy message &amp; open LinkedIn</button>
+      <button id="markContacted">Mark contacted (+3 day follow-up)</button>
+    </div>
+    <div class="msg" id="outInfo">${c.contacted ? `Last contacted ${esc(c.contacted)}` : 'Not contacted yet'}</div>
+
+    <h3>Onboarding checklist — ${done}/${CHECKS.length}</h3>
+    <div class="checklist">${CHECKS.map(k => `<label><input type="checkbox" data-check="${k}" ${c.checks[k] ? 'checked' : ''}>${k}</label>`).join('')}</div>
+    <div class="progress"><div style="width:${done / CHECKS.length * 100}%"></div></div>
+
+    <div class="row" style="margin-top:22px;justify-content:space-between">
+      <small style="color:var(--muted)">Added ${esc(c.created)}</small>
+      <button class="danger" id="delC">Delete candidate</button>
+    </div>`;
+  const d = $('drawer');
+  d.querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => { c[el.dataset.f] = el.value.trim(); save(); if (el.dataset.f === 'name' || el.dataset.f === 'location') $('outMsg').value = outreach(c); }));
+  d.querySelectorAll('[data-skill]').forEach(el => el.onchange = () => { c.skills = SKILLS.filter(s => d.querySelector(`[data-skill="${s}"]`).checked); save(); });
+  d.querySelectorAll('[data-check]').forEach(el => el.onchange = () => {
+    c.checks[el.dataset.check] = el.checked;
+    if (CHECKS.every(k => c.checks[k]) && c.status !== 'Onboarded') { c.status = 'Onboarded'; }
+    else if (el.checked && ['New', 'Contacted', 'Replied', 'Screening'].includes(c.status)) { c.status = 'Docs pending'; }
+    save(); openDrawer(c.id);
+  });
+  $('closeD').onclick = closeDrawer;
+  $('copyOpen').onclick = async () => {
+    try { await navigator.clipboard.writeText($('outMsg').value); $('outInfo').textContent = 'Message copied — paste into LinkedIn message / connection note'; }
+    catch { $('outMsg').select(); document.execCommand('copy'); }
+    window.open(c.url, '_blank', 'noopener');
+  };
+  $('markContacted').onclick = () => {
+    c.contacted = today();
+    const f = new Date(); f.setDate(f.getDate() + 3); c.followUp = f.toISOString().slice(0, 10);
+    if (c.status === 'New') c.status = 'Contacted';
+    c.notes = `${c.notes ? c.notes + '\n' : ''}[${today()}] Outreach sent`;
+    save(); openDrawer(c.id);
+  };
+  $('delC').onclick = () => { if (confirm(`Delete ${c.name}? This cannot be undone.`)) { data = data.filter(x => x.id !== c.id); save(); closeDrawer(); } };
+  $('overlay').classList.add('open');
+}
+function closeDrawer() { $('overlay').classList.remove('open'); }
+$('overlay').onclick = e => { if (e.target.id === 'overlay') closeDrawer(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// --- export / import ---
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+$('exportCsv').onclick = () => {
+  const cols = ['name', 'url', 'location', 'country', 'email', 'phone', 'skills', 'currency', 'rate', 'rateUnit', 'travel', 'availability', 'status', 'onboarding', 'contacted', 'followUp', 'created', 'notes'];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = filtered().map(c => cols.map(k => q(k === 'skills' ? c.skills.join('; ') : k === 'onboarding' ? CHECKS.filter(x => c.checks[x]).join('; ') : c[k])).join(','));
+  download(`field-engineers-${today()}.csv`, [cols.join(','), ...rows].join('\n'), 'text/csv');
+};
+$('exportJson').onclick = () => download(`field-engineers-backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json');
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const incoming = JSON.parse(await f.text());
+    if (!Array.isArray(incoming)) throw 0;
+    let n = 0;
+    for (const c of incoming) if (c.slug && !data.some(x => x.slug === c.slug)) { data.push({ checks: {}, skills: [], ...c }); n++; }
+    save(); alert(`Imported ${n} new candidate(s).`);
+  } catch { alert('Not a valid backup file.'); }
+  e.target.value = '';
+};
+
+// --- settings / theme ---
+$('settingsBtn').onclick = () => {
+  const s = prompt('Your name for outreach messages:', settings.sender); if (s === null) return;
+  const co = prompt('Company name:', settings.company); if (co === null) return;
+  settings = { sender: s.trim() || settings.sender, company: co.trim() || settings.company };
+  ls.set(SETTINGS, settings);
+};
+const theme = ls.get('ncons.theme', '');
+if (theme) document.documentElement.dataset.theme = theme;
+$('themeBtn').onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  ls.set('ncons.theme', document.documentElement.dataset.theme);
+};
+
+render();
+</script>
+</body>
+</html>
