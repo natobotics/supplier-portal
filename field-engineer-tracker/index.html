@@ -948,12 +948,18 @@ function drawClusterMap(stats) {
   if (!window.L) { if (!$('clMap').querySelector('.nomap')) $('clMap').innerHTML = '<div class="nomap">The map could not load. The cluster list on the right still works.</div>'; return; }
   if (!clMap) {
     clMap = L.map('clMap', { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
+    const lp = clMap.createPane('labels'); lp.style.zIndex = 350; lp.style.pointerEvents = 'none';
     clLayers = L.layerGroup().addTo(clMap);
   }
-  const style = isDarkTheme() ? 'dark_all' : 'light_all';
+  // Esri Canvas basemap (no API key needed): grey base + label overlay, light or dark to match the theme.
+  const style = isDarkTheme() ? 'Dark' : 'Light';
   if (!clTiles || clTiles._style !== style) {
-    if (clTiles) clTiles.remove();
-    clTiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`, { maxZoom: 18, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }).addTo(clMap);
+    if (clTiles) clTiles.forEach(t => t.remove());
+    const esri = layer => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${style}_Gray_${layer}/MapServer/tile/{z}/{y}/{x}`;
+    clTiles = [
+      L.tileLayer(esri('Base'), { maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }).addTo(clMap),
+      L.tileLayer(esri('Reference'), { maxZoom: 16, pane: 'labels', opacity: .9 }).addTo(clMap)
+    ];
     clTiles._style = style;
   }
   clLayers.clearLayers();
