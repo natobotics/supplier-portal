@@ -190,6 +190,12 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast .dot { background: var(--green); }
 
+  /* Demo banner */
+  .demo-banner { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 10px 16px; background: #FFF9DB; color: #4A4300; font-size: 14px; border-bottom: 1px solid #EDE3A1; }
+  .demo-banner[hidden] { display: none; }
+  .demo-banner .badge { background: #fff; }
+  :root[data-theme="dark"] .demo-banner { background: #2A2710; color: #F1E9A8; border-color: #4A4520; }
+
   /* View tabs in hero */
   .viewtabs { display: flex; gap: 4px; margin-top: 24px; margin-bottom: -32px; }
   .vt { padding: 12px 16px 14px; border: 0; background: none; color: #B7BEDA; font: 500 14px var(--font); cursor: pointer; border-bottom: 2px solid transparent; }
@@ -321,6 +327,11 @@
 </head>
 <body>
 <div class="bar"><i></i><i></i><i></i><i></i></div>
+<div class="demo-banner" id="demoBanner" hidden>
+  <span class="badge st-Docs"><span class="dot"></span>Demo</span>
+  <span>Sample data only. These engineers and clusters are fictional, and your changes stay in this browser.</span>
+  <button class="btn sm" id="demoReset">Reset demo data</button>
+</div>
 <header class="hero">
   <div class="hero-inner">
     <nav class="topnav">
@@ -460,8 +471,11 @@
 <div class="toast" id="toast"><span class="dot"></span><span id="toastTxt"></span></div>
 
 <script>
-const STORE = 'ncons.fieldEngineers.v1';
-const SETTINGS = 'ncons.fieldEngineers.settings';
+// The login function stamps <html data-mode="admin|demo">. Demo mode keeps its own storage and
+// sample data so it never shows, or overwrites, the real engineer list in the same browser.
+const MODE = document.documentElement.dataset.mode === 'demo' ? 'demo' : 'admin';
+const STORE = MODE === 'demo' ? 'ncons.fieldEngineers.demo.v1' : 'ncons.fieldEngineers.v1';
+const SETTINGS = MODE === 'demo' ? 'ncons.fieldEngineers.demo.settings' : 'ncons.fieldEngineers.settings';
 const STATUSES = ['New', 'Contacted', 'Replied', 'Screening', 'Docs pending', 'Onboarded', 'Declined'];
 const SKILLS = ['Rack & stack', 'Structured cabling', 'Fibre', 'Hardware swap', 'Server build', 'Network (CCNA)', 'Wi-Fi survey', 'Desktop / EUC', 'POS / retail', 'Data centre', 'Telecoms', 'Site survey'];
 const CHECKS = ['CV received', 'Right to work', 'ID verified', 'Insurance (PL/PI)', 'Ltd co / IR35 status', 'Rate agreed', 'NDA signed', 'Own tools & transport', 'Supplier portal account', 'Added to dispatch list'];
@@ -471,8 +485,41 @@ const ls = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
-let data = ls.get(STORE, []);
-let settings = ls.get(SETTINGS, { sender: 'Kiruban', company: 'NCONS' });
+// --- demo sample data (fictional people; dates are relative to today) ---
+function demoSeed() {
+  const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const all = Object.fromEntries(CHECKS.map(k => [k, true]));
+  const first = n => Object.fromEntries(CHECKS.slice(0, n).map(k => [k, true]));
+  const rows = [
+    ['Lena Hoffmann', 'Hamburg', 'Germany', 'Onboarded', 'Permanent', ['Rack & stack', 'Structured cabling', 'Wi-Fi survey'], '', all, -40, -30, '', 'Lead for northern sites. Ekahau ECSE certified.'],
+    ['Tobias Becker', 'Kiel', 'Germany', 'Docs pending', 'Contractor', ['Hardware swap', 'Structured cabling'], '290', first(4), -12, -9, 2, 'Insurance certificate requested.'],
+    ['Sophie Wagner', 'Berlin', 'Germany', 'Onboarded', 'Contractor', ['Rack & stack', 'Network (CCNA)', 'Fibre'], '340', all, -60, -55, '', 'Reliable for weekend cutovers.'],
+    ['Malik Yilmaz', 'Leipzig', 'Germany', 'Screening', 'Contractor', ['Desktop / EUC', 'Hardware swap'], '260', {}, -6, -5, 1, 'Screening call booked.'],
+    ['Jana Krüger', 'Dresden', 'Germany', 'Contacted', 'Contractor', ['Wi-Fi survey', 'Site survey'], '', {}, -5, -5, -2, ''],
+    ['Felix Schneider', 'Köln', 'Germany', 'Onboarded', 'Permanent', ['Data centre', 'Rack & stack', 'Fibre'], '', all, -90, -80, '', 'Covers Cologne and Düsseldorf data centres.'],
+    ['Aylin Demir', 'Düsseldorf', 'Germany', 'Replied', 'Contractor', ['Structured cabling', 'Telecoms'], '275', {}, -4, -4, 0, 'Replied: available from next month.'],
+    ['Marco Rossi', 'Essen', 'Germany', 'New', 'Contractor', ['Hardware swap'], '', {}, -1, '', '', ''],
+    ['Katharina Braun', 'Frankfurt am Main', 'Germany', 'Docs pending', 'Permanent', ['Network (CCNA)', 'Rack & stack', 'Server build'], '', first(6), -20, -18, 3, 'Offer accepted; NDA and portal account outstanding.'],
+    ['David Okafor', 'Mainz', 'Germany', 'Contacted', 'Contractor', ['POS / retail', 'Desktop / EUC'], '', {}, -3, -3, 0, ''],
+    ['Lukas Wolf', 'München', 'Germany', 'Screening', 'Contractor', ['Rack & stack', 'Wi-Fi survey'], '310', {}, -8, -7, 4, ''],
+    ['Nina Schulz', 'Augsburg', 'Germany', 'New', 'Contractor', ['Structured cabling'], '', {}, 0, '', '', ''],
+    ['Piotr Nowak', 'Nürnberg', 'Germany', 'Onboarded', 'Contractor', ['Fibre', 'Structured cabling', 'Site survey'], '295', all, -70, -65, '', ''],
+    ['Emma Clarke', 'Manchester', 'UK', 'Contacted', 'Contractor', ['Rack & stack', 'Data centre'], '', {}, -2, -2, 1, 'UK bench: outside the German clusters.'],
+    ['Jonas Richter', 'Rostock', 'Germany', 'Declined', 'Contractor', ['Telecoms'], '', {}, -30, -28, '', 'Declined: full-time role elsewhere.'],
+    ['Sven Lindqvist', 'Kleinstadt', 'Germany', 'New', 'Contractor', ['Hardware swap'], '', {}, -1, '', '', 'City not recognised: pick a cluster on the profile.']
+  ];
+  return rows.map(([name, location, country, status, engagement, skills, rate, checks, created, contacted, follow, notes], i) => {
+    const slug = 'demo-' + name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, '-');
+    return { id: 'demo' + i, slug, url: `https://www.linkedin.com/in/${slug}/`, name, location, country, cluster: '', engagement,
+      email: `${slug.slice(5)}@example.com`, phone: '', skills, rate, rateUnit: 'day', currency: country === 'UK' ? 'GBP' : 'EUR',
+      travel: ['50 km', '80 km', '100 km'][i % 3], availability: ['Weekdays', 'Weekdays + weekends', 'Weekdays, 24h callout'][i % 3],
+      status, checks, notes, created: d(created), contacted: contacted === '' ? '' : d(contacted), followUp: follow === '' ? '' : d(follow) };
+  });
+}
+
+let data = ls.get(STORE, null) ?? (MODE === 'demo' ? demoSeed() : []);
+if (MODE === 'demo') ls.set(STORE, data);
+let settings = ls.get(SETTINGS, { sender: MODE === 'demo' ? 'Alex Demo' : 'Kiruban', company: 'NCONS' });
 if (settings.company === 'N Consulting') { settings.company = 'NCONS'; ls.set(SETTINGS, settings); }
 let filterStatus = '';
 let activeTab = 'profile';
@@ -866,7 +913,8 @@ const engsIn = k => data.filter(c => clusterInfo(c)?.cl.id === k.id && c.status 
 
 async function loadClusters() {
   try {
-    const d = window.CLUSTERS_DE || await (await fetch('clusters-de.json', { cache: 'no-store' })).json();
+    const file = MODE === 'demo' ? 'clusters-demo.json' : 'clusters-de.json';
+    const d = window.CLUSTERS_DE || await (await fetch(file, { cache: 'no-store' })).json();
     CL = { ...d, loaded: true, error: '' };
     CITY_IDX = { ...DE_CITIES };
     for (const k of CL.clusters) {
@@ -1128,6 +1176,15 @@ function showView(v) {
   try { sessionStorage.setItem('ncons.view', v); } catch {}
 }
 document.querySelectorAll('.vt').forEach(b => b.onclick = () => showView(b.dataset.view));
+
+if (MODE === 'demo') {
+  $('demoBanner').hidden = false;
+  document.title = 'Demo · ' + document.title;
+  $('demoReset').onclick = () => {
+    if (!confirm('Reset the demo to its original sample data? Your demo changes will be lost.')) return;
+    data = demoSeed(); save(); closeDrawer(); if (!$('view-clusters').hidden) renderClusters(); toast('Demo data reset');
+  };
+}
 
 render();
 try { const v = sessionStorage.getItem('ncons.view'); if (v && v !== 'engineers') showView(v); } catch {}

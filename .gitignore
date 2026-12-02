@@ -10,3 +10,4 @@ npm-debug.log*
 
 # Client site data for the field engineer tracker: deployed to Netlify (behind login), never committed
 field-engineer-tracker/clusters-*.json
+!field-engineer-tracker/clusters-demo.json

@@ -1,14 +1,29 @@
 // Login gate for the whole tracker site: branded sign-in page + signed session cookie.
 // Credentials come from Netlify environment variables, never from source:
-//   TRACKER_USER  – login username (an email address, case-insensitive)
-//   TRACKER_PASS  – login password (secret, production context)
-// Sessions are HMAC-signed with a key derived from both values, so changing the
-// password signs everyone out. If either is missing the site fails closed (503).
+//   TRACKER_USER / TRACKER_PASS  – the real ("admin") account: live data, real cluster file
+//   DEMO_USER    / DEMO_PASS     – optional demo account: sample data only
+// Usernames are email addresses (case-insensitive); passwords are secrets (production context).
+// Sessions are HMAC-signed per account with a key derived from that account's credentials,
+// so changing a password signs that account out. Without the admin pair the site fails closed (503).
+// The signed-in role is stamped on the page as <html data-mode="admin|demo">, and the demo role
+// is refused the real client cluster file.
 import type { Config, Context } from "@netlify/edge-functions";
 
 const COOKIE = "fe_session";
 const SESSION_DAYS = 7;
 const PUBLIC_PATHS = new Set(["/ncons-logo.png", "/favicon.ico"]);
+const ADMIN_ONLY_PATHS = new Set(["/clusters-de.json"]);
+
+type Role = "admin" | "demo";
+type Account = { role: Role; user: string; pass: string };
+
+function accounts(): Account[] {
+  const list: Account[] = [];
+  const add = (role: Role, u?: string, p?: string) => { if (u && p) list.push({ role, user: u, pass: p }); };
+  add("admin", Netlify.env.get("TRACKER_USER"), Netlify.env.get("TRACKER_PASS"));
+  add("demo", Netlify.env.get("DEMO_USER"), Netlify.env.get("DEMO_PASS"));
+  return list;
+}
 
 const enc = new TextEncoder();
 
@@ -26,19 +41,21 @@ async function hmacHex(secret: string, msg: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const signingKey = (user: string, pass: string) => `fe-tracker|${user.toLowerCase()}|${pass}`;
+const signingKey = (a: Account) => `fe-tracker|${a.role}|${a.user.toLowerCase()}|${a.pass}`;
 
-async function makeSession(user: string, pass: string): Promise<string> {
+async function makeSession(a: Account): Promise<string> {
   const exp = Date.now() + SESSION_DAYS * 86400_000;
-  return `${exp}.${await hmacHex(signingKey(user, pass), `session:${exp}`)}`;
+  return `${a.role}.${exp}.${await hmacHex(signingKey(a), `session:${a.role}:${exp}`)}`;
 }
 
-async function validSession(token: string | undefined, user: string, pass: string): Promise<boolean> {
-  if (!token) return false;
-  const [expStr, sig] = token.split(".");
+// Returns the signed-in account, or null.
+async function sessionAccount(token: string | undefined, list: Account[]): Promise<Account | null> {
+  if (!token) return null;
+  const [role, expStr, sig] = token.split(".");
   const exp = Number(expStr);
-  if (!exp || !sig || exp < Date.now()) return false;
-  return safeEqual(sig, await hmacHex(signingKey(user, pass), `session:${exp}`));
+  const a = list.find((x) => x.role === role);
+  if (!a || !exp || !sig || exp < Date.now()) return null;
+  return safeEqual(sig, await hmacHex(signingKey(a), `session:${a.role}:${exp}`)) ? a : null;
 }
 
 function readCookie(req: Request, name: string): string | undefined {
@@ -158,9 +175,8 @@ const html = (body: string, status = 200, extra: Record<string, string> = {}) =>
 const cookieAttrs = "Path=/; HttpOnly; Secure; SameSite=Lax";
 
 export default async (req: Request, context: Context) => {
-  const user = Netlify.env.get("TRACKER_USER");
-  const pass = Netlify.env.get("TRACKER_PASS");
-  if (!user || !pass) return new Response("Login is not configured for this site.", { status: 503 });
+  const list = accounts();
+  if (!list.some((a) => a.role === "admin")) return new Response("Login is not configured for this site.", { status: 503 });
 
   const url = new URL(req.url);
   const path = url.pathname;
@@ -174,10 +190,15 @@ export default async (req: Request, context: Context) => {
       const form = await req.formData().catch(() => null);
       const email = String(form?.get("email") ?? "").trim();
       const password = String(form?.get("password") ?? "");
-      const okUser = safeEqual(email.toLowerCase(), user.toLowerCase());
-      const okPass = safeEqual(password, pass);
-      if (okUser && okPass) {
-        const token = await makeSession(user, pass);
+      let match: Account | null = null;
+      for (const a of list) {
+        // Evaluate both comparisons for every account so timing doesn't reveal which part failed.
+        const okUser = safeEqual(email.toLowerCase(), a.user.toLowerCase());
+        const okPass = safeEqual(password, a.pass);
+        if (okUser && okPass && !match) match = a;
+      }
+      if (match) {
+        const token = await makeSession(match);
         return new Response(null, {
           status: 303,
           headers: { location: "/", "set-cookie": `${COOKIE}=${token}; ${cookieAttrs}; Max-Age=${SESSION_DAYS * 86400}`, "cache-control": "no-store" },
@@ -186,7 +207,7 @@ export default async (req: Request, context: Context) => {
       await new Promise((r) => setTimeout(r, 600)); // slow down guessing
       return html(loginPage({ error: "That email and password don't match. Check both and try again.", email }), 401);
     }
-    if (await validSession(readCookie(req, COOKIE), user, pass)) {
+    if (await sessionAccount(readCookie(req, COOKIE), list)) {
       return new Response(null, { status: 303, headers: { location: "/" } });
     }
     return html(loginPage(url.searchParams.has("out") ? { notice: "You've been signed out." } : {}));
@@ -194,8 +215,21 @@ export default async (req: Request, context: Context) => {
 
   if (PUBLIC_PATHS.has(path)) return context.next();
 
-  if (await validSession(readCookie(req, COOKIE), user, pass)) {
+  const who = await sessionAccount(readCookie(req, COOKIE), list);
+  if (who) {
+    if (who.role !== "admin" && ADMIN_ONLY_PATHS.has(path)) {
+      return new Response("Not available in the demo.", { status: 403, headers: { "cache-control": "no-store" } });
+    }
     const upstream = await context.next();
+    const type = upstream.headers.get("content-type") ?? "";
+    if (type.includes("text/html")) {
+      // Stamp the role on the page so the app knows whether to load live or demo data.
+      const body = (await upstream.text()).replace(/<html([^>]*)>/i, `<html$1 data-mode="${who.role}">`);
+      const res = new Response(body, upstream);
+      res.headers.delete("content-length");
+      res.headers.set("cache-control", "no-store");
+      return res;
+    }
     const res = new Response(upstream.body, upstream);
     res.headers.set("cache-control", "no-store");
     return res;
