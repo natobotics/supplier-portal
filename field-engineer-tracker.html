@@ -221,19 +221,45 @@ function render() {
 ['q', 'fSkill', 'fCountry', 'fDue'].forEach(id => $(id).addEventListener('input', render));
 
 // --- outreach message ---
+const NOTE_LIMIT = 300; // LinkedIn connection-request note limit (characters)
+const firstName = c => (c.name || '').split(' ')[0] || 'there';
+const wordCount = s => (s.trim().match(/\S+/g) || []).length;
+
+// Short connection-request note: must fit LinkedIn's 300-character limit.
+function connectNote(c) {
+  const build = where => `Hi ${firstName(c)}, I'm ${settings.sender} at ${settings.company}. We're building a bench of field engineers${where} for Hands & Feet / Smart Hands work (rack & stack, cabling, hardware swaps), paid per job at agreed day rates. Open to a quick chat? Thanks!`;
+  const withLoc = build(c.location ? ` in ${c.location}` : '');
+  return withLoc.length <= NOTE_LIMIT ? withLoc : build('');
+}
+
+// Full message (~330 words) for InMail or once they accept the connection.
 function outreach(c) {
-  const first = (c.name || '').split(' ')[0] || 'there';
   const where = c.location ? ` in and around ${c.location}` : '';
-  return `Hi ${first},
+  return `Hi ${firstName(c)},
 
-I'm ${settings.sender} from ${settings.company}. We deliver Hands & Feet / Smart Hands field engineering for enterprise clients — rack & stack, structured cabling, hardware swaps, site surveys and break-fix dispatches.
+I hope you're well. I'm ${settings.sender} from ${settings.company}. I came across your profile and your field engineering background stood out, so I wanted to reach out directly.
 
-We're building a vetted bench of local field engineers${where} for ad-hoc and scheduled jobs, paid on agreed day/hourly rates. Your background looks a great fit.
+We deliver Hands & Feet and Smart Hands services for enterprise and managed-service clients. That covers on-site work such as rack & stack, structured cabling and fibre patching, hardware swaps and break-fix, server and network device installs, data centre moves, Wi-Fi and site surveys, and end-user and retail (POS) support.
 
-Would you be open to a quick 10-minute call this week to discuss?
+We're building a vetted bench of local field engineers${where} who we can call on for both scheduled projects and short-notice dispatches. Here is how it works:
 
-Thanks,
-${settings.sender}`;
+• You're paid per job at an agreed day or hourly rate, with clear scope and site details sent before every visit.
+• You choose which jobs to accept, with no minimum commitment.
+• Travel and parking for sites outside your usual radius are agreed up front, before you accept.
+• Work orders, timesheets and invoices run through our supplier portal, so payment is simple and on time.
+• Engineers who work with us regularly get first call on repeat sites and larger project work.
+
+To join, we'd ask for an up-to-date CV, proof of right to work, photo ID and public liability insurance (professional indemnity is a plus). If you work through a limited company, we'll confirm IR35 status together. We'll also agree your rate, travel radius and availability, and sign a short NDA before the first job.
+
+If this sounds interesting, I'd love a quick 10 to 15 minute call this week to understand your experience, the areas you cover and the type of work you prefer. Just reply with a good time or your phone number and I'll work around you.
+
+Even if the timing isn't right, I'm happy to keep your details on file for future opportunities in your area.
+
+Thanks for your time, and I look forward to hearing from you.
+
+Best regards,
+${settings.sender}
+${settings.company}`;
 }
 
 // --- drawer / edit ---
@@ -266,10 +292,20 @@ function openDrawer(id) {
       <div class="full"><label>Notes</label><textarea data-f="notes" rows="3">${esc(c.notes)}</textarea></div>
     </div>
 
-    <h3>Outreach</h3>
-    <textarea id="outMsg" rows="9">${esc(outreach(c))}</textarea>
-    <div class="row" style="margin-top:8px">
-      <button class="primary" id="copyOpen">Copy message &amp; open LinkedIn</button>
+    <h3>Outreach — 1. Connection note</h3>
+    <textarea id="noteMsg" rows="5">${esc(connectNote(c))}</textarea>
+    <div class="row" style="margin-top:6px;justify-content:space-between">
+      <small id="noteCount"></small>
+      <button class="primary" id="copyOpen">Copy note &amp; open LinkedIn</button>
+    </div>
+
+    <h3>Outreach — 2. Full message (InMail / after they accept)</h3>
+    <textarea id="outMsg" rows="12">${esc(outreach(c))}</textarea>
+    <div class="row" style="margin-top:6px;justify-content:space-between">
+      <small id="outCount"></small>
+      <button id="copyFull">Copy full message</button>
+    </div>
+    <div class="row" style="margin-top:10px">
       <button id="markContacted">Mark contacted (+3 day follow-up)</button>
     </div>
     <div class="msg" id="outInfo">${c.contacted ? `Last contacted ${esc(c.contacted)}` : 'Not contacted yet'}</div>
@@ -283,7 +319,17 @@ function openDrawer(id) {
       <button class="danger" id="delC">Delete candidate</button>
     </div>`;
   const d = $('drawer');
-  d.querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => { c[el.dataset.f] = el.value.trim(); save(); if (el.dataset.f === 'name' || el.dataset.f === 'location') $('outMsg').value = outreach(c); }));
+  const updateCounts = () => {
+    const n = $('noteMsg').value.length;
+    $('noteCount').innerHTML = `<span style="color:${n > NOTE_LIMIT ? 'var(--bad)' : 'var(--muted)'}">${n} / ${NOTE_LIMIT} characters${n > NOTE_LIMIT ? ' — too long for LinkedIn' : ''}</span>`;
+    $('outCount').innerHTML = `<span style="color:var(--muted)">${wordCount($('outMsg').value)} words · ${$('outMsg').value.length} characters</span>`;
+  };
+  ['noteMsg', 'outMsg'].forEach(id => $(id).addEventListener('input', updateCounts));
+  updateCounts();
+  d.querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => {
+    c[el.dataset.f] = el.value.trim(); save();
+    if (el.dataset.f === 'name' || el.dataset.f === 'location') { $('noteMsg').value = connectNote(c); $('outMsg').value = outreach(c); updateCounts(); }
+  }));
   d.querySelectorAll('[data-skill]').forEach(el => el.onchange = () => { c.skills = SKILLS.filter(s => d.querySelector(`[data-skill="${s}"]`).checked); save(); });
   d.querySelectorAll('[data-check]').forEach(el => el.onchange = () => {
     c.checks[el.dataset.check] = el.checked;
@@ -292,11 +338,16 @@ function openDrawer(id) {
     save(); openDrawer(c.id);
   });
   $('closeD').onclick = closeDrawer;
+  const copy = async (id, info) => {
+    try { await navigator.clipboard.writeText($(id).value); }
+    catch { $(id).select(); document.execCommand('copy'); }
+    $('outInfo').textContent = info;
+  };
   $('copyOpen').onclick = async () => {
-    try { await navigator.clipboard.writeText($('outMsg').value); $('outInfo').textContent = 'Message copied — paste into LinkedIn message / connection note'; }
-    catch { $('outMsg').select(); document.execCommand('copy'); }
+    await copy('noteMsg', 'Note copied — on LinkedIn click Connect → Add a note → paste');
     window.open(c.url, '_blank', 'noopener');
   };
+  $('copyFull').onclick = () => copy('outMsg', 'Full message copied — paste into InMail or a message once connected');
   $('markContacted').onclick = () => {
     c.contacted = today();
     const f = new Date(); f.setDate(f.getDate() + 3); c.followUp = f.toISOString().slice(0, 10);
