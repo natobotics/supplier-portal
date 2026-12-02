@@ -58,7 +58,7 @@
   /* Add bar (overlaps hero) */
   main { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
-  .add { margin-top: -20px; padding: 20px; position: relative; }
+  .add { padding: 20px; position: relative; }
   .add-grid { display: grid; grid-template-columns: 1fr 240px auto; gap: 12px; align-items: end; }
   label, .lbl { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
   .hint { color: var(--muted); font-weight: 400; }
@@ -188,6 +188,54 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast .dot { background: var(--green); }
 
+  /* View tabs in hero */
+  .viewtabs { display: flex; gap: 4px; margin-top: 24px; margin-bottom: -32px; }
+  .vt { padding: 12px 16px 14px; border: 0; background: none; color: #B7BEDA; font: 500 14px var(--font); cursor: pointer; border-bottom: 2px solid transparent; }
+  .vt:hover { color: #fff; }
+  .vt.on { color: #fff; border-bottom-color: var(--blue); }
+  .hero-inner { padding-bottom: 32px; }
+  #view-engineers .add { margin-top: 24px; }
+
+  /* Job descriptions */
+  .jd-shell { margin-top: 24px; display: grid; grid-template-columns: 260px 1fr; overflow: hidden; }
+  .jd-pick { border-right: 1px solid var(--line); padding: 16px; display: grid; gap: 8px; align-content: start; background: var(--hover); }
+  .jd-opt { text-align: left; padding: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font: inherit; color: var(--text); }
+  .jd-opt:hover { border-color: var(--blue); }
+  .jd-opt.on { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  .jd-opt .t { font-weight: 600; font-size: 14px; line-height: 1.35; margin-top: 6px; }
+  .jd-pick .note { font-size: 12px; color: var(--muted); padding: 8px 4px 0; line-height: 1.5; }
+  .jd { padding: 32px 40px 40px; max-width: 860px; }
+  .jd-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .jd h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.015em; margin: 8px 0 4px; font-weight: 600; }
+  .jd .lede { color: var(--muted); margin: 12px 0 20px; max-width: 70ch; }
+  .jd-actions { display: flex; gap: 8px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 28px; }
+  .facts div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
+  .facts dt { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .facts dd { margin: 0; font-size: 14px; }
+  .jd h2 { font-size: 18px; font-weight: 600; margin: 28px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .jd h3 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+  .jd p { margin: 0 0 10px; max-width: 75ch; }
+  .jd ul { margin: 0 0 8px; padding-left: 20px; max-width: 75ch; }
+  .jd li { margin-bottom: 5px; }
+  .ph { background: rgba(199,188,48,.22); color: inherit; padding: 0 4px; border-radius: 3px; }
+  .jd .src { margin-top: 28px; font-size: 12px; color: var(--muted); padding: 12px 14px; border-radius: 8px; background: var(--hover); }
+  .eng-tag { font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+
+  @media print {
+    .bar, .hero, footer, .jd-pick, .jd-actions, #view-engineers, .toast { display: none !important; }
+    body { background: #fff; }
+    .jd-shell { display: block; border: 0; box-shadow: none; margin: 0; }
+    .jd { padding: 0; max-width: none; }
+    .ph { background: none; border-bottom: 1px dashed #999; }
+  }
+  @media (max-width: 860px) {
+    .jd-shell { grid-template-columns: 1fr; }
+    .jd-pick { border-right: 0; border-bottom: 1px solid var(--line); grid-template-columns: 1fr 1fr; }
+    .jd-pick .note { grid-column: 1 / -1; }
+    .jd { padding: 24px 20px 32px; }
+  }
+
   @media (max-width: 1080px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
     .hero-inner, main, footer { padding-left: 16px; padding-right: 16px; }
@@ -232,10 +280,21 @@
     <div class="eyebrow">NCONS Managed Services · Smart hands &amp; field engineering</div>
     <h1>Field Engineer Network</h1>
     <p>Add engineers from LinkedIn, send outreach, and take them through onboarding to dispatch-ready.</p>
+    <div class="viewtabs" role="tablist">
+      <button class="vt on" data-view="engineers">Engineers</button>
+      <button class="vt" data-view="jds">Job descriptions</button>
+    </div>
   </div>
 </header>
 
-<main>
+<main id="view-jds" hidden>
+  <section class="card jd-shell">
+    <div class="jd-pick" id="jdPick"></div>
+    <article class="jd" id="jdDoc"></article>
+  </section>
+</main>
+
+<main id="view-engineers">
   <section class="card add" aria-labelledby="addLbl">
     <div class="add-grid">
       <div>
@@ -351,7 +410,7 @@ $('addBtn').onclick = () => {
     if (data.some(c => c.slug === n.slug)) { dupes++; continue; }
     last = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), slug: n.slug, url: n.url, name: nameFromSlug(n.slug),
       location: $('addLocation').value.trim(), country: 'UK', email: '', phone: '', skills: [], rate: '', rateUnit: 'day',
-      currency: 'GBP', travel: '', availability: '', status: 'New', checks: {}, notes: '',
+      currency: 'GBP', travel: '', availability: '', status: 'New', engagement: 'Contractor', checks: {}, notes: '',
       created: today(), contacted: '', followUp: '' };
     data.unshift(last); added++;
   }
@@ -393,7 +452,7 @@ function render() {
       <td><div class="person">
         <div class="avatar" style="background:${avatarColor(c.slug)}">${esc(initials(c.name))}</div>
         <div><div class="nm">${esc(c.name)}</div>
-          <div class="sub"><span class="mini"><b style="width:${done / CHECKS.length * 100}%"></b></span>${done}/${CHECKS.length} onboarding</div></div>
+          <div class="sub"><span class="mini"><b style="width:${done / CHECKS.length * 100}%"></b></span>${done}/${CHECKS.length} onboarding<span class="eng-tag">${esc(c.engagement || 'Contractor')}</span></div></div>
       </div></td>
       <td>${esc(c.location) || '<span class="muted">—</span>'}${c.country ? `<div class="muted" style="font-size:12px">${esc(c.country)}</div>` : ''}</td>
       <td class="hide-sm"><div class="chips">${c.skills.length ? c.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('') : '<span class="muted">—</span>'}</div></td>
@@ -482,6 +541,7 @@ function openDrawer(id, tab) {
         <div class="grid">
           ${field('Name', 'name', c)}
           <div><label for="f_status">Status</label><select id="f_status" data-f="status">${STATUSES.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          <div class="full"><label for="f_engagement">Engagement <span class="hint">· see Job descriptions</span></label><select id="f_engagement" data-f="engagement">${['Contractor', 'Permanent'].map(s => `<option ${s === (c.engagement || 'Contractor') ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           ${field('Location / city', 'location', c)}
           ${field('Country', 'country', c)}
           ${field('Email', 'email', c, 'type="email" placeholder="name@example.com"')}
@@ -582,7 +642,7 @@ function download(name, text, type) {
   a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 $('exportCsv').onclick = () => {
-  const cols = ['name', 'url', 'location', 'country', 'email', 'phone', 'skills', 'currency', 'rate', 'rateUnit', 'travel', 'availability', 'status', 'onboarding', 'contacted', 'followUp', 'created', 'notes'];
+  const cols = ['name', 'url', 'engagement', 'location', 'country', 'email', 'phone', 'skills', 'currency', 'rate', 'rateUnit', 'travel', 'availability', 'status', 'onboarding', 'contacted', 'followUp', 'created', 'notes'];
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = filtered().map(c => cols.map(k => q(k === 'skills' ? c.skills.join('; ') : k === 'onboarding' ? CHECKS.filter(x => c.checks[x]).join('; ') : c[k])).join(','));
   download(`ncons-field-engineers-${today()}.csv`, [cols.join(','), ...rows].join('\n'), 'text/csv');
@@ -616,7 +676,142 @@ $('themeBtn').onclick = () => {
   ls.set('ncons.theme', document.documentElement.dataset.theme);
 };
 
+// --- job descriptions (derived from the Hands & Feet SOW; client and commercial terms deliberately omitted) ---
+const JD_PROGRAMME = `NCONS Managed Services provides smart-hands and field engineering for a global enterprise network transformation programme. The programme refreshes LAN, wireless and WAN-edge infrastructure across hundreds of client sites in more than 60 countries, plus data centres. Remote L2/L3 network engineers design and configure the new network; our field engineers are their hands on site, surveying, installing, patching, cutting over and supporting users after go-live.`;
+
+const JD_DUTIES = [
+  { h: 'Site surveys', items: [
+    'Carry out physical site surveys: locate server rooms (MDF/IDF) and telco / demarc rooms, and measure cable distances between them.',
+    'Record every network rack by room, row, name and dimensions, with free rack units, free PDU sockets (C13/C19 and country type) and cooling.',
+    'Map passive cabling: single-mode / multi-mode fibre, panel and connector types (LC, SC, ST), copper and fibre patch panels and free ports.',
+    'Inventory each device in the rack (model, serial number, free ports, power) and note how existing access points are mounted and at what height.',
+    'Produce survey reports in the programme template with clear photos and rack elevations.'
+  ]},
+  { h: 'Build and installation', items: [
+    'Check delivered hardware against the site bill of materials and record serial numbers before installation.',
+    'Stage, unpack, rack and stack access, distribution and core switches, edge routers, firewalls and wireless LAN controllers.',
+    'Install, replace and remove ceiling and wall-mounted wireless access points, including drilling, brackets or magnets, and CAT6 runs to the AP.',
+    'Patch copper and fibre within and between racks, fit SFPs and modules, dress cables, and label every device, cable and uplink with a label printer.',
+    'Provide console access and apply base configuration so the remote team can reach new devices.'
+  ]},
+  { h: 'Cutover, hypercare and support', items: [
+    'Support cutover windows, often in the evening or at weekends, and join review calls with the client and project teams.',
+    'Walk the floors during hypercare, log user issues in the tracker, fix them with remote specialists and confirm resolution with each user.',
+    'Handle installs, moves, adds and changes; swap faulty components under L2/L3 direction and prepare returns or disposal.',
+    'Carry out first-line triage (power, cable and LED checks) and assist with packet captures and spectrum analysis when a specialist asks.',
+    'Escort and guide third parties such as telecoms carriers and hardware maintainers on site.'
+  ]},
+  { h: 'Data centre', items: [
+    'Rack, mount and unmount devices; trace and test cables; provide console access to remote teams.',
+    'Document data centre devices and cabling, and troubleshoot connectivity with the project team.'
+  ]}
+];
+
+const JD_ESSENTIAL = [
+  'Hands-on experience in field, network or data centre engineering, installing and patching network hardware on client sites.',
+  'Working knowledge of Ethernet switching, VLANs, IP addressing and PoE, and confidence using a console cable and terminal (e.g. PuTTY).',
+  'Practical copper and fibre skills: single-mode / multi-mode, LC / SC / ST connectors, SFPs, patching and cable management.',
+  'Comfortable working at height to mount access points, and holding (or willing to obtain) the work-at-height certification your country requires.',
+  'Fluent English plus the local language of the country you cover.',
+  'Strong health and safety habits, and the professionalism to work alongside client staff and remote engineers.',
+  'Clear, accurate documentation: photos, labels, checklists and survey reports completed the same day.'
+];
+
+const JD_DESIRABLE = [
+  'CCNA, CompTIA Network+ or equivalent.',
+  'Experience with Cisco Catalyst switching and Cisco wireless access points and controllers.',
+  'Ekahau certification (ECSE) or wireless survey experience, for active and AP-on-a-stick surveys.',
+  'Data centre experience and any site security clearance relevant to your country.',
+  'Full driving licence.'
+];
+
+const JDS = [
+  { id: 'perm', type: 'Permanent', title: 'Field Network Engineer, Hands & Feet',
+    lede: 'A permanent role in NCONS Managed Services for an engineer who wants steady, varied on-site network work, with training and a path to lead engineer.',
+    facts: [['Employment', 'Permanent, full-time'], ['Location', '[City, Country], with regional travel'], ['Hours', '08:00 to 17:00 local, Monday to Friday, plus planned cutovers'], ['Salary', '[Salary range] + benefits'], ['Reports to', 'Field Operations Lead']],
+    extra: [
+      { h: 'What we provide', items: [
+        'Laptop with console cables and the required software, mobile phone with data for remote access.',
+        'Professional tool kit, label printer and consumables, and personal protective equipment (helmet, goggles, safety boots, hi-vis).',
+        'Paid training and certification: work at height, CCNA and Ekahau where relevant.',
+        'Travel and accommodation for sites outside your home region, arranged and paid by NCONS.',
+        'Overtime or time off in lieu for out-of-hours cutovers, agreed in advance on a rota.',
+        'A career path to Lead Field Engineer or Field Project Coordinator.'
+      ]},
+      { h: 'How we work', items: [
+        'Work is scheduled by ticket or email from the project team, usually with at least five working days\' notice.',
+        'You follow each site\'s security, access and health and safety instructions.',
+        'You may be introduced to the client project team before your first deployment.'
+      ]}
+    ]},
+  { id: 'contract', type: 'Contractor', title: 'Hands & Feet Field Engineer, Contract',
+    lede: 'Freelance, per-job work on the same programme for experienced engineers who run their own business and want flexible, well-scoped site visits.',
+    facts: [['Engagement', 'Contract, per site or per day'], ['Location', '[City / Region, Country], local and regional sites'], ['Hours', '08:00 to 17:00 local, plus agreed cutovers and weekends'], ['Rate', '[Day rate] per day, enhanced for out-of-hours work'], ['Contract via', 'Limited company or self-employed, as local rules allow']],
+    extra: [
+      { h: 'What you bring to site', items: [
+        'Your own laptop with console cable, drivers and software (PuTTY, Microsoft Teams, Webex) and a USB stick.',
+        'A mobile hotspot or phone with data, so you never rely on the client\'s internet to give remote engineers access.',
+        'A professional tool kit for mounting and unmounting devices and access points, plus a label printer, labels, velcro and cable tags.',
+        'Your own personal protective equipment: helmet, goggles, safety boots and hi-vis.',
+        'The certifications and permissions needed to work on site in your country, including work at height.'
+      ]},
+      { h: 'How engagements work', items: [
+        'You choose which jobs to accept. Each comes with a clear scope, site address, contact and access instructions.',
+        'Confirm your availability at least five working days before the visit.',
+        'You may be interviewed by the client project team before your first deployment.',
+        'Arrive on time and complete the scope. Late arrival, no-shows or missing tools affect future dispatches.',
+        'Submit completion evidence (photos, checklists, reports) for sign-off. Invoices go through the NCONS supplier portal once the work is signed off.',
+        'Travel and parking for sites outside your usual radius are agreed per job before you accept.',
+        'In the UK we confirm IR35 status for each engagement; elsewhere we follow local self-employment rules.'
+      ]}
+    ]}
+];
+
+let jdActive = 'perm';
+const ph = s => esc(s).replace(/\[([^\]]+)\]/g, '<mark class="ph">[$1]</mark>');
+const list = items => `<ul>${items.map(i => `<li>${ph(i)}</li>`).join('')}</ul>`;
+function jdHtml(j) {
+  return `<div class="jd-top"><div><div class="eyebrow muted">NCONS Managed Services · ${j.type}</div><h1>${esc(j.title)}</h1></div>
+      <div class="jd-actions"><button class="btn sm" id="jdCopy">Copy as text</button><button class="btn sm" id="jdPrint">Print / PDF</button></div></div>
+    <p class="lede">${esc(j.lede)}</p>
+    <dl class="facts">${j.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${ph(v)}</dd></div>`).join('')}</dl>
+    <h2 style="border-top:0;padding-top:0;margin-top:0">About the programme</h2><p>${esc(JD_PROGRAMME)}</p>
+    <h2>What you'll do</h2>${JD_DUTIES.map(g => `<h3>${esc(g.h)}</h3>${list(g.items)}`).join('')}
+    <h2>What you'll bring</h2>${list(JD_ESSENTIAL)}
+    <h3>Desirable</h3>${list(JD_DESIRABLE)}
+    ${j.extra.map(s => `<h2>${esc(s.h)}</h2>${list(s.items)}`).join('')}
+    <h2>About NCONS</h2><p>NCONS is a global technology services group with hubs in London, San Francisco, Singapore and Chennai and delivery across nine countries. NCONS Managed Services runs network operations, data centre support, and smart-hands and field engineering for enterprise clients.</p>
+    <div class="src">Internal reference: based on the Hands &amp; Feet Support Services SOW (site surveys, build, cutover, hypercare, data centre). Client names, rates and contract terms are left out on purpose. Fill in the <mark class="ph">[highlighted]</mark> fields before posting.</div>`;
+}
+function jdText(j) {
+  const L = items => items.map(i => `• ${i}`).join('\n');
+  return [`${j.title} (${j.type})`, 'NCONS Managed Services', '', j.lede, '', j.facts.map(([k, v]) => `${k}: ${v}`).join('\n'),
+    '', 'ABOUT THE PROGRAMME', JD_PROGRAMME, '', "WHAT YOU'LL DO", ...JD_DUTIES.flatMap(g => ['', g.h, L(g.items)]),
+    '', "WHAT YOU'LL BRING", L(JD_ESSENTIAL), '', 'Desirable', L(JD_DESIRABLE),
+    ...j.extra.flatMap(s => ['', s.h.toUpperCase(), L(s.items)]),
+    '', 'ABOUT NCONS', 'NCONS is a global technology services group with hubs in London, San Francisco, Singapore and Chennai and delivery across nine countries.',
+    '', 'Build it. Support it. Scale it. — Powered by intelligence.'].join('\n');
+}
+function renderJds() {
+  $('jdPick').innerHTML = JDS.map(j => `<button class="jd-opt ${j.id === jdActive ? 'on' : ''}" data-jd="${j.id}"><span class="eng-tag">${j.type}</span><div class="t">${esc(j.title)}</div></button>`).join('') +
+    `<div class="note">For hiring managers and recruiters to review. Highlighted fields need filling in before a role is posted.</div>`;
+  $('jdPick').querySelectorAll('.jd-opt').forEach(b => b.onclick = () => { jdActive = b.dataset.jd; renderJds(); });
+  const j = JDS.find(x => x.id === jdActive);
+  $('jdDoc').innerHTML = jdHtml(j);
+  $('jdCopy').onclick = async () => { try { await navigator.clipboard.writeText(jdText(j)); toast('Job description copied'); } catch { alert('Copy failed. Select the text and copy it manually.'); } };
+  $('jdPrint').onclick = () => window.print();
+}
+function showView(v) {
+  document.querySelectorAll('.vt').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('view-engineers').hidden = v !== 'engineers';
+  $('view-jds').hidden = v !== 'jds';
+  if (v === 'jds') renderJds();
+  try { sessionStorage.setItem('ncons.view', v); } catch {}
+}
+document.querySelectorAll('.vt').forEach(b => b.onclick = () => showView(b.dataset.view));
+
 render();
+try { if (sessionStorage.getItem('ncons.view') === 'jds') showView('jds'); } catch {}
 </script>
 </body>
 </html>
