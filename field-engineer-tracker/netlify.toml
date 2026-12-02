@@ -4,4 +4,4 @@
 # see netlify/edge-functions/basic-auth.ts.
 [build]
   publish = "."
-  command = ""
+  command = "echo 'static site, no build'"
