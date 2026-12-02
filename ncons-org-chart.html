@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NCONS · Infosys Daimler Truck &amp; Mercedes-Benz — Team Org Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#1A2332; --gold:#C9A961; --teal:#0F4C5C;
+    --cream:#FAF7F0; --lcream:#F0EBE0; --slate:#5C6B7A;
+    --card:#FFFFFF; --line:#E7E0D2; --text:#1A2332; --muted:#5C6B7A;
+    --bg:#F4F0E8; --headtext:#FAF7F0;
+    --shadow:0 1px 2px rgba(26,35,50,.06),0 6px 20px rgba(26,35,50,.06);
+    --sans:'Geist','Geist Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  [data-theme="dark"]{
+    --navy:#141A24; --cream:#232A36; --lcream:#2C3542; --slate:#9AA6B4;
+    --card:#20272F; --line:#333d4c; --text:#E6EAF0; --muted:#9AA6B4;
+    --bg:#171C24; --headtext:#F2F0E8;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans); background:var(--bg); color:var(--text);
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    transition:background .25s ease,color .25s ease;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px 64px}
+
+  /* ---- top bar ---- */
+  .fourbar{display:flex;height:5px}
+  .fourbar span{flex:1}
+  .fourbar span:nth-child(1){background:#5E68AA}
+  .fourbar span:nth-child(2){background:#C7BC30}
+  .fourbar span:nth-child(3){background:#C61A1C}
+  .fourbar span:nth-child(4){background:#059948}
+
+  /* ---- hero ---- */
+  .hero{background:var(--navy);color:var(--headtext);border-radius:0 0 16px 16px;
+    padding:26px 28px 24px;margin-bottom:22px;box-shadow:var(--shadow);position:relative}
+  .hero .row{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:48px;height:48px;border-radius:12px;flex:none;display:grid;
+    grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .logo i{display:block}
+  .logo i:nth-child(1){background:#5E68AA}
+  .logo i:nth-child(2){background:#C7BC30}
+  .logo i:nth-child(3){background:#059948}
+  .logo i:nth-child(4){background:#C61A1C}
+  .wordmark{font-weight:700;letter-spacing:.08em;font-size:19px}
+  .eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.18em;
+    color:var(--gold);margin-bottom:9px}
+  h1{font-size:27px;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0 0 8px}
+  .sub{color:#C7CDD6;font-size:13.5px;max-width:640px}
+  [data-theme="dark"] .sub{color:#AEB8C4}
+
+  .controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .btn{font-family:var(--sans);font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.06);color:var(--headtext);padding:8px 13px;border-radius:8px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+  .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+  .btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---- toolbar ---- */
+  .toolbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+  .search{position:relative;flex:1;min-width:220px;max-width:420px}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;
+    stroke:var(--muted);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .search input{width:100%;font-family:var(--sans);font-size:14px;color:var(--text);
+    background:var(--card);border:1px solid var(--line);border-radius:9px;
+    padding:11px 14px 11px 38px;outline:none;transition:border-color .15s,box-shadow .15s}
+  .search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,97,.18)}
+  .search input::placeholder{color:var(--muted)}
+
+  .stats{display:flex;gap:22px;flex-wrap:wrap;margin-left:auto}
+  .stat{text-align:right}
+  .stat b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .stat span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+
+  .filterhint{font-size:12.5px;color:var(--muted)}
+  .filterhint b{color:var(--gold);font-weight:600}
+
+  /* ---- legend ---- */
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px;font-size:12.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .legend .d{width:11px;height:11px;border-radius:3px}
+  .d.lead{background:var(--gold)} .d.sec{background:var(--teal)}
+  .d.bk{background:var(--slate)} .d.pr{background:#9B8455}
+
+  /* ---- grid ---- */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+  @media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+
+  .team{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:var(--shadow);transition:opacity .2s}
+  .thead{background:var(--navy);color:#fff;padding:15px 16px;cursor:pointer;user-select:none}
+  .thead .tt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tname{font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .chev{width:16px;height:16px;flex:none;stroke:var(--gold);stroke-width:2;fill:none;
+    stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .team.collapsed .chev{transform:rotate(-90deg)}
+  .loc{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--gold);margin-top:5px;text-transform:uppercase}
+  .leadrow{margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.12)}
+  .lead1,.lead2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+  .lead2{margin-top:6px;color:#C7CDD6}
+  [data-theme="dark"] .lead2{color:#AEB8C4}
+  .lead1 .nm{font-weight:600;color:#fff} .lead2 .nm{font-weight:500}
+  .tag{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.06em;
+    padding:2px 7px;border-radius:5px;white-space:nowrap;flex:none}
+  .tag.lead{background:var(--gold);color:var(--navy)}
+  .tag.sec{background:var(--teal);color:#fff}
+  .cnt{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.6);margin-top:9px}
+
+  .members{padding:9px;display:grid;overflow:hidden;transition:grid-template-rows .22s ease,opacity .2s ease}
+  .team.collapsed .members{grid-template-rows:0fr;opacity:0;padding-top:0;padding-bottom:0}
+  .team:not(.collapsed) .members{grid-template-rows:1fr;opacity:1}
+  .members > ul{list-style:none;margin:0;padding:0;min-height:0}
+  .members li{font-size:13px;padding:7px 9px;border-radius:7px;line-height:1.35;
+    display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--text);transition:background .12s}
+  .members li:nth-child(odd){background:color-mix(in srgb,var(--lcream) 55%,transparent)}
+  .members li:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+  .members li.hide{display:none}
+  .members li.match{background:color-mix(in srgb,var(--gold) 30%,transparent);
+    box-shadow:inset 0 0 0 1px var(--gold)}
+  .members li mark{background:var(--gold);color:var(--navy);border-radius:2px;padding:0 1px}
+  .note{font-family:var(--mono);font-size:9px;letter-spacing:.03em;padding:1px 6px;border-radius:5px;
+    background:var(--lcream);color:var(--muted);white-space:nowrap}
+  .note.bk{background:color-mix(in srgb,var(--slate) 22%,transparent)}
+  .note.pr{background:color-mix(in srgb,#9B8455 26%,transparent);color:#7A6636}
+  [data-theme="dark"] .note.pr{color:#D8C79A}
+  .empty{padding:16px 9px;font-size:12.5px;color:var(--muted);text-align:center;display:none}
+  .team.noresult .empty{display:block}
+
+  footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .tagline{font-size:13px;color:var(--muted)}
+  .tagline i{color:var(--gold);font-style:italic}
+  .foot-bar{display:flex;height:4px;width:180px;border-radius:2px;overflow:hidden}
+  .foot-bar span{flex:1}
+  .foot-bar span:nth-child(1){background:#5E68AA}.foot-bar span:nth-child(2){background:#C7BC30}
+  .foot-bar span:nth-child(3){background:#C61A1C}.foot-bar span:nth-child(4){background:#059948}
+
+  /* ---- print ---- */
+  @media print{
+    body{background:#fff}
+    .toolbar .btn,.controls,.search{display:none}
+    .team.collapsed .members{grid-template-rows:1fr;opacity:1;padding:9px}
+    .team.collapsed .chev{transform:none}
+    .hero{border-radius:0}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .team{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+  }
+</style>
+</head>
+<body>
+<div class="fourbar"><span></span><span></span><span></span><span></span></div>
+
+<div class="hero">
+  <div class="wrap" style="padding-bottom:0">
+    <div class="row">
+      <div>
+        <div class="brand">
+          <div class="logo"><i></i><i></i><i></i><i></i></div>
+          <span class="wordmark">NCONS</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="expandAll"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Expand all</button>
+        <button class="btn" id="collapseAll"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Collapse</button>
+        <button class="btn" id="theme"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6 6l1.5 1.5M16.5 16.5L18 18M6 18l1.5-1.5M16.5 7.5L18 6"/><circle cx="12" cy="12" r="4"/></svg>Theme</button>
+        <button class="btn" id="print"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Print / PDF</button>
+      </div>
+    </div>
+    <div style="margin-top:20px">
+      <div class="eyebrow">ONSITE DELIVERY · GERMANY</div>
+      <h1>Infosys — Daimler Truck &amp; Mercedes-Benz</h1>
+      <div class="sub">Team org chart for NCONS onsite delivery across Sindelfingen (Sifi), Düsseldorf and Untertürkheim (UT / DT). Four teams, each led by a named team lead.</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="q" placeholder="Search people, teams, roles…" autocomplete="off" />
+    </div>
+    <div class="filterhint" id="hint"></div>
+    <div class="stats">
+      <div class="stat"><b id="stPeople">0</b><span>People</span></div>
+      <div class="stat"><b>4</b><span>Teams</span></div>
+      <div class="stat"><b id="stLeads">0</b><span>Leads</span></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="d lead"></i>Team lead</span>
+    <span><i class="d sec"></i>Secondary lead</span>
+    <span><i class="d bk"></i>Backup</span>
+    <span><i class="d pr"></i>Project / SOW</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div class="tagline">Build it. Support it. Scale it. — <i>Powered by intelligence.</i></div>
+    <div class="foot-bar"><span></span><span></span><span></span><span></span></div>
+  </footer>
+</div>
+
+<script>
+const TEAMS = [
+  {
+    name:"Sifi Onsite", loc:"Sindelfingen",
+    leads:[{n:"Maik Sickinger",r:"Lead",c:"lead"}],
+    members:[
+      {n:"Albert Yeboah Mensah",note:"Berlin"},
+      {n:"Asfander Fakher"},
+      {n:"Constantin Lechner Felix"},
+      {n:"Eze-George Obinwanne"},
+      {n:"Murtadha Al Yaseri"},
+      {n:"Stefan Laub"},
+      {n:"Tina Lindenberger"},
+      {n:"Volker Seidel"},
+      {n:"Wasil Rujew"},
+      {n:"Zohaib Ahmed",note:"→ Düsseldorf"}
+    ]
+  },
+  {
+    name:"Düsseldorf Onsite", loc:"Düsseldorf",
+    leads:[{n:"Kamatchi Arumugam",r:"Lead",c:"lead"}],
+    members:[
+      {n:"Okechukwu Okeke"},
+      {n:"Amer Shamma"}
+    ]
+  },
+  {
+    name:"Sifi Warehouse & IT Point", loc:"Sindelfingen",
+    leads:[{n:"Amer Shamma",r:"Lead",c:"lead"},{n:"Omer Kilic",r:"2nd",c:"sec"}],
+    members:[
+      {n:"Aryan Yadav",note:"Projects",nc:"pr"},
+      {n:"Burim Bahtiri"},
+      {n:"Muhammad Danyal Butt"},
+      {n:"Muhammed Ali Kilic"},
+      {n:"Okechukwu Okeke"},
+      {n:"Olaf Paul"},
+      {n:"Oliver Amend",note:"Projects",nc:"pr"},
+      {n:"Ramani Sankar Bose Raju"},
+      {n:"Tarun Shakti Sreedhar"},
+      {n:"Besnik Bahtiri"},
+      {n:"Kavita Arora",note:"Backup",nc:"bk"},
+      {n:"TBD",note:"Backup",nc:"bk"}
+    ]
+  },
+  {
+    name:"UT-Onsite · Daimler Truck", loc:"Untertürkheim",
+    leads:[{n:"Patrick Mörsen",r:"Lead",c:"lead"},{n:"Marcus Awuma",r:"2nd",c:"sec"}],
+    members:[
+      {n:"Adnan Khan",note:"DT SOW Moringen",nc:"pr"},
+      {n:"Badr Naser Jameel"},
+      {n:"Divya Spanadana"},
+      {n:"Joachim Gräber"},
+      {n:"Jürgen Kynast"},
+      {n:"Mati Ur Rehman"},
+      {n:"Mian Mahad Mahmood"},
+      {n:"Muhammad Faheem Sabir"},
+      {n:"Niklas Proschek"},
+      {n:"Ronny Linek"},
+      {n:"Anthimos Papadopoulos"},
+      {n:"Richard Monemou"},
+      {n:"Umut Nazik",note:"VIP Support SOW",nc:"pr"},
+      {n:"Chandana Shivakumar Gowda",note:"Backup",nc:"bk"},
+      {n:"Tanvi Chinnapa",note:"Backup",nc:"bk"}
+    ]
+  }
+];
+
+const esc = s => s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const grid = document.getElementById('grid');
+
+TEAMS.forEach((t,ti)=>{
+  const sec = document.createElement('section');
+  sec.className='team';
+  const leadsHtml = t.leads.map((l,i)=>
+    `<div class="${i===0?'lead1':'lead2'}"><span class="nm" data-name>${esc(l.n)}</span><span class="tag ${l.c}">${l.r}</span></div>`
+  ).join('');
+  const memHtml = t.members.map(m=>
+    `<li data-name><span class="mn">${esc(m.n)}</span>${m.note?`<span class="note ${m.nc||''}">${esc(m.note)}</span>`:''}</li>`
+  ).join('');
+  const total = t.leads.length + t.members.length;
+  sec.innerHTML = `
+    <div class="thead" data-toggle>
+      <div class="tt"><span class="tname">${esc(t.name)}</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="loc">${esc(t.loc)}</div>
+      <div class="leadrow">${leadsHtml}</div>
+      <div class="cnt">${total} people</div>
+    </div>
+    <div class="members"><ul>${memHtml}</ul><div class="empty">No match in this team</div></div>`;
+  grid.appendChild(sec);
+
+  sec.querySelector('[data-toggle]').addEventListener('click',()=>sec.classList.toggle('collapsed'));
+});
+
+// stats
+const people = TEAMS.reduce((s,t)=>s+t.leads.length+t.members.length,0);
+const leads = TEAMS.reduce((s,t)=>s+t.leads.length,0);
+document.getElementById('stPeople').textContent = people;
+document.getElementById('stLeads').textContent = leads;
+
+// search
+const q = document.getElementById('q'), hint = document.getElementById('hint');
+q.addEventListener('input',()=>{
+  const term = q.value.trim().toLowerCase();
+  let hits = 0;
+  document.querySelectorAll('.team').forEach(team=>{
+    let teamHits = 0;
+    team.querySelectorAll('.members li').forEach(li=>{
+      const mn = li.querySelector('.mn');
+      const raw = mn.textContent;
+      const txt = (raw + ' ' + (li.querySelector('.note')?.textContent||'')).toLowerCase();
+      if(!term){ li.classList.remove('hide','match'); mn.innerHTML=esc(raw); return; }
+      if(txt.includes(term)){
+        li.classList.remove('hide'); li.classList.add('match'); teamHits++; hits++;
+        const i = raw.toLowerCase().indexOf(term);
+        mn.innerHTML = i<0 ? esc(raw)
+          : esc(raw.slice(0,i))+'<mark>'+esc(raw.slice(i,i+term.length))+'</mark>'+esc(raw.slice(i+term.length));
+      } else { li.classList.add('hide'); li.classList.remove('match'); mn.innerHTML=esc(raw); }
+    });
+    // leads text match keeps team open too
+    if(term){
+      team.classList.remove('collapsed');
+      team.classList.toggle('noresult', teamHits===0);
+    } else {
+      team.classList.remove('noresult');
+    }
+  });
+  hint.innerHTML = term ? `<b>${hits}</b> match${hits===1?'':'es'}` : '';
+});
+
+// controls
+document.getElementById('expandAll').onclick = ()=>document.querySelectorAll('.team').forEach(t=>t.classList.remove('collapsed'));
+document.getElementById('collapseAll').onclick = ()=>document.querySelectorAll('.team').forEach(t=>t.classList.add('collapsed'));
+document.getElementById('print').onclick = ()=>window.print();
+document.getElementById('theme').onclick = ()=>{
+  const el = document.documentElement;
+  el.setAttribute('data-theme', el.getAttribute('data-theme')==='dark'?'light':'dark');
+};
+</script>
+</body>
+</html>
