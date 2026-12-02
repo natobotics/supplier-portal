@@ -1,0 +1,7 @@
+# Standalone Netlify site: ncons-field-engineers (separate from the supplier portal).
+# Deploy from this folder:  netlify deploy --prod
+# Login comes from Netlify env vars TRACKER_USER / TRACKER_PASS (never commit them);
+# see netlify/edge-functions/basic-auth.ts.
+[build]
+  publish = "."
+  command = ""
