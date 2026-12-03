@@ -12,7 +12,7 @@ The wireframes encode our assumptions about how engineers, dispatchers and PMs w
 |---|---|---|
 | RQ1 | What actually causes late arrivals, missing PPE/tools and poor site behaviour today, and which of those can an app prevent? | M-01 to M-04, D-08 |
 | RQ2 | Will engineers complete photo evidence and checklists on site without slowing the job? Where do they skip steps? | M-03, M-04, M-05 |
-| RQ3 | Can engineers raise a "Need help" escalation in under 30 seconds, and do dispatchers respond within 5 minutes? | M-05, D-09 |
+| RQ3 | Can engineers raise a "Get support" escalation in under 30 seconds, and do dispatchers respond within 5 minutes? | M-05, D-09 |
 | RQ4 | Does the 16-item desk menu match how the operations team thinks about their work? | All D screens (card sort) |
 | RQ5 | Can a dispatcher assign the right engineer from the suggested list without opening other screens? | D-07 |
 | RQ6 | What would make engineers trust (not resent) location, photo and rating tracking? | M-04, M-07 |
@@ -59,7 +59,7 @@ A later **diary study** (2 weeks, 10 engineers) runs during the phase 4 pilot to
    - Have you ever arrived without a tool, part or PPE item? Why?
    - Site rules: how do you learn them today? Any you found out too late?
    - How do you feel about being rated? About location being recorded during jobs?
-4. **Reaction (10 min)** — show M-01 (Today), M-04 (check-in) and M-05 (Need help). "What would you do first? What would annoy you? What's missing?"
+4. **Reaction (10 min)** — show M-01 (Today), M-04 (check-in) and M-05 (Get support). "What would you do first? What would annoy you? What's missing?"
 5. **Wrap-up (5 min)** — "If you could change one thing about how jobs work today, what would it be?"
 
 ### 5b. Dispatcher / service desk (45 min)
@@ -71,7 +71,7 @@ A later **diary study** (2 weeks, 10 engineers) runs during the phase 4 pilot to
    - How do you run the pre-visit briefing call today? What do you cover? What gets missed?
    - How do you track spares that left the warehouse?
    - What do you check before closing a ticket?
-4. **Reaction** — D-01 (Needs you), D-07 (Dispatch), D-09 (Escalations).
+4. **Reaction** — D-01 (Action centre), D-07 (Dispatch), D-09 (Escalations).
 5. **Wrap-up** — what would save you the most time per shift?
 
 ### 5c. Project manager (45 min)
@@ -147,7 +147,7 @@ Success = completed without help. Time targets in brackets.
 ## 11. Success criteria for moving to build
 
 - SUS ≥ 80 on the wireframe (target 85 in the built app)
-- Each engineer task ≥ 80% success; "Need help" under 30 s for 5 of 6 engineers
+- Each engineer task ≥ 80% success; "Get support" under 30 s for 5 of 6 engineers
 - Card sort agreement ≥ 70% on the top-level menu
 - No unresolved "critical" usability issue on dispatch, check-in or escalation
 - Majority of surveyed engineers neutral-or-positive on job-only location tracking
