@@ -502,7 +502,8 @@ window.CrewWorkforce = function (api) {
         <div class="li2"><span class="sub grow">${['permanent', 'parttime', 'fixedterm', 'retainer'].includes(p.type) ? 'Pay' : 'Day rate'}</span><span>${p.rate ? '€ ' + esc(p.rate) : 'Per contract'}</span></div></section>
       <section class="card" style="padding:8px 16px"><h2 class="h3" style="padding:8px 0 2px">History</h2>${p.log.slice(0, 5).map(l => `<div class="li2"><span class="pill-n" style="min-width:86px">${fmtD(l.d)}</span><span>${esc(l.t)}</span></div>`).join('')}
         <div style="padding:10px 0"><button class="btn sec sm" data-a="off" style="color:var(--red-ink)"><i data-lucide="log-out"></i>Start offboarding</button></div></section>
-    </div>`;
+    </div>
+    ${api.profileExtra ? api.profileExtra(p) : ''}`;
     const v = $('view');
     v.oninput = null;
     v.onclick = ev => {

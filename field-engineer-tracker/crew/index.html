@@ -191,7 +191,7 @@ svg{display:block}
 [data-theme="dark"] .leaflet-tile-pane{filter:invert(.9) hue-rotate(180deg) brightness(.95) saturate(.6)}
 .leaflet-popup-content{font-size:13px;margin:10px 12px}
 
-@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.cust{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.cust{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .nav{position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);transition:transform .22s ease}
@@ -216,7 +216,7 @@ svg{display:block}
   <div class="scrim" id="scrim"></div>
   <div class="main">
     <div class="bar4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="demo" id="demoBar"><i data-lucide="flask-conical" style="width:16px;height:16px"></i><span><b>Demo</b> · NCONS Crew phases 1–2 with sample data only. Names, sites and figures are fictional.</span><button class="btn sec sm" id="resetDemo">Reset demo data</button></div>
+    <div class="demo" id="demoBar"><i data-lucide="flask-conical" style="width:16px;height:16px"></i><span><b>Demo</b> · NCONS Crew phases 1–3 with sample data only. Names, sites and figures are fictional.</span><button class="btn sec sm" id="resetDemo">Reset demo data</button></div>
     <header class="topb">
       <button class="btn ico menu-btn" id="menuBtn" aria-label="Open menu"><i data-lucide="menu"></i></button><a class="mlogo" href="#/action-centre" aria-label="NCONS Crew home"><img id="mlogo" alt="NCONS logo"></a>
       <button class="search" id="searchBtn" aria-label="Search"><i data-lucide="search"></i><span class="lbl">Search menus, engineers, SALCODEs</span><span class="kbd">⌘K</span></button>
@@ -256,6 +256,7 @@ svg{display:block}
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="workforce.js"></script>
+<script src="sites.js"></script>
 <script>
 (function(){
 'use strict';
@@ -290,7 +291,7 @@ const NAV=[
   {k:'knowledge',l:'Knowledge base',ic:'book-open',phase:3,d:'The one library for every document and all training material. Engineers open it from the app on site; desk staff manage versions here.',f:[['book-open','SOPs','Step-by-step procedures by job type, versioned.'],['graduation-cap','Training material','Induction courses, videos and quizzes. Assigned through Onboarding and the Engineer directory; engineers take them in the app Training tab.'],['file-text','Site documents','Site maps, access and health and safety packs, linked to each SALCODE and added to the job pack.'],['megaphone','Change briefings','Process and client changes engineers must acknowledge.'],['file-badge','Templates and policies','Work report template, contracts by employment type, PPE and conduct policies.'],['check-check','Read receipts','Who has read or completed each version, and who is overdue.']]},
   {k:'users',l:'User access',ic:'users',phase:6,d:'Roles and permissions for every user.',f:[['user-cog','Roles','PM, dispatcher, recruiter, onboarding, finance, engineer, client.'],['key-round','Sign-in','Individual logins with two-factor sign-in.'],['history','Audit log','Who changed what and when.']]}
 ];
-const BUILT=2;
+const BUILT=3;
 const PAGES=Object.fromEntries(NAV.filter(n=>n.k).map(n=>[n.k,n]));
 
 /* ---------- demo data ---------- */
@@ -332,13 +333,17 @@ function openDrawer(html,bind){
   if(!keep){ const f=d.querySelector('.x'); if(f) f.focus({preventScroll:true}); }
 }
 function closeDrawer(){ $('drawerWrap').hidden=true; $('drawer').innerHTML=''; }
-const WF=window.CrewWorkforce?window.CrewWorkforce({
+const API={
   $,esc,icons,toast:(m,u)=>toast(m,u),save,go:h=>{location.hash=h;},openDrawer,closeDrawer,
-  refreshNav:()=>renderNav(curKey),state:()=>S,
+  refreshNav:()=>renderNav(curKey),state:()=>S,profileExtra:p=>SM?SM.profileExtra(p):'',
   rerender:()=>{ const y=window.scrollY; if(VIEWS[curKey]) VIEWS[curKey](curArg); else if(curKey==='action-centre') viewAction(); renderNav(curKey); window.scrollTo(0,y); }
-}):null;
-const VIEWS=WF?WF.views:{};
+};
+const WF=window.CrewWorkforce?window.CrewWorkforce(API):null;
+const SM=window.CrewSites?window.CrewSites(API):null;
+const VIEWS=Object.assign({},WF?WF.views:{},SM?SM.views:{});
+function seedSites(){ if(!SM) return; const x=SM.seed(); S.sites=x.sites; S.kb={docs:x.docs,receipts:x.receipts}; }
 if(WF&&!S.people){ S.people=WF.seedPeople(); save(); }
+if(SM&&!S.sites){ seedSites(); save(); }
 save();
 
 /* ---------- theme ---------- */
@@ -368,7 +373,7 @@ function renderNav(active){
   let h='<a class="lg" href="#/action-centre"><img src="'+LOGO+'" alt="NCONS logo">NCONS <small>Crew</small></a><div class="bar4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
   NAV.forEach(n=>{
     if(n.s){h+='<div class="s">'+n.s+'</div>';return;}
-    const wc=WF?WF.counts():{}; const cnt=wc[n.k]; const tag=n.k==='action-centre'?(qn?'<span class="n">'+qn+'</span>':''):(n.badge?'<span class="n">'+n.badge+'</span>':'')+(cnt?'<span class="n" style="background:'+(n.k==='engineers'?'var(--red)':'rgba(255,255,255,.2)')+'" title="'+(n.k==='engineers'?'Blocked engineers':'In progress')+'">'+cnt+'</span>':'')+(n.phase>BUILT?'<span class="soon" title="Built in phase '+n.phase+'">P'+n.phase+'</span>':'');
+    const wc=Object.assign({},WF?WF.counts():{},SM?SM.counts():{}); const cnt=wc[n.k]; const tag=n.k==='action-centre'?(qn?'<span class="n">'+qn+'</span>':''):(n.badge?'<span class="n">'+n.badge+'</span>':'')+(cnt?'<span class="n" style="background:'+(n.k==='engineers'||n.k==='sites'?'var(--red)':'rgba(255,255,255,.2)')+'" title="'+(n.k==='engineers'?'Blocked engineers':n.k==='sites'?'Briefing calls not booked':'In progress')+'">'+cnt+'</span>':'')+(n.phase>BUILT?'<span class="soon" title="Built in phase '+n.phase+'">P'+n.phase+'</span>':'');
     h+='<a class="it'+(n.k===active?' on':'')+'" href="#/'+n.k+'"'+(n.k===active?' aria-current="page"':'')+'><i data-lucide="'+n.ic+'"></i>'+n.l+tag+'</a>';
   });
   h+='<div class="me"><span class="av" style="background:#5E68AA">DU</span><div>Demo user<small>Project manager</small></div></div>';
@@ -551,7 +556,6 @@ $('bellPip').hidden=!S.unread;
 
 /* ---------- command palette ---------- */
 const PEOPLE=['Lena Hoffmann · C10 Hamburg','Felix Schneider · C12 Köln','Sophie Wagner · C11 Berlin','Piotr Nowak · C14 Nürnberg','Marta Wiśniewska · C12 Bonn','Tobias Becker · C10 Kiel'];
-const SITES=['DEMO-KOE-014 · Köln','DEMO-MUC-003 · München','DEMO-HAM-021 · Hamburg','DEMO-BON-007 · Bonn'];
 let cmdItems=[], cmdSel=0;
 function openCmd(){ $('cmdk').hidden=false; $('cmdkInput').value=''; drawCmd(''); setTimeout(()=>$('cmdkInput').focus(),10); }
 function closeCmd(){ $('cmdk').hidden=true; }
@@ -560,7 +564,7 @@ function drawCmd(q){
   const m=s=>!q||s.toLowerCase().includes(q);
   const menus=NAV.filter(n=>n.k&&m(n.l)).map(n=>({g:'Menus',ic:n.ic,t:n.l,h:n.phase>BUILT?'Phase '+n.phase:'',go:()=>{location.hash='#/'+n.k;}}));
   const ppl=(WF?WF.search():[]).filter(x=>m(x.t)).slice(0,8).map(x=>({g:'People',ic:'user-round',t:x.t,h:x.h,go:x.go}));
-  const sites=SITES.filter(m).map(t=>({g:'Sites',ic:'map-pin',t,h:'Phase 3',go:()=>{location.hash='#/sites';}}));
+  const sites=(SM?SM.search():[]).filter(x=>m(x.t)).slice(0,10).map(x=>({g:x.g,ic:x.ic,t:x.t,h:x.h||'',go:x.go}));
   const actions=[{g:'Actions',ic:'sun-moon',t:'Switch light or dark mode',go:()=>$('themeBtn').click()},{g:'Actions',ic:'table-2',t:'Open classic engineer tracker',go:()=>{location.href='/?classic=1';}}].filter(a=>m(a.t));
   cmdItems=[...menus,...ppl,...sites,...actions]; cmdSel=0;
   let g='', h='';
@@ -582,7 +586,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- demo reset ---------- */
-$('resetDemo').onclick=()=>{ if(!confirm('Reset the Crew demo to its original sample data?')) return; S=seed(); if(WF) S.people=WF.seedPeople(); save(); $('bellPip').hidden=false; filter='all'; route(); toast('Demo data reset'); };
+$('resetDemo').onclick=()=>{ if(!confirm('Reset the Crew demo to its original sample data?')) return; S=seed(); if(WF) S.people=WF.seedPeople(); seedSites(); save(); $('bellPip').hidden=false; filter='all'; route(); toast('Demo data reset'); };
 
 $('mlogo').src=LOGO;
 route(); startTick();
