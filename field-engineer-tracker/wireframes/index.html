@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCONS FieldOps · UX wireframes for review</title>
+<link rel="icon" href="../ncons-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#5E68AA;--yellow:#C7BC30;--red:#C61A1C;--green:#059948;
+  --black:#060912;--navy:#1A2035;--grey:#8892B0;--mist:#CDD5F0;--soft:#F0F2FF;--white:#FFFFFF;
+  --ink:#1A2035;--ink2:#484D5D;--caution:#6B650F;--line:#CDD5F0;--wf:#E6E9F5;--wf2:#D5DAEC;
+  --font:'Geist','Geist Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--soft);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.bar4{display:flex;height:5px}.bar4 span{flex:1}.bar4 span:nth-child(1){background:var(--blue)}.bar4 span:nth-child(2){background:var(--yellow)}.bar4 span:nth-child(3){background:var(--red)}.bar4 span:nth-child(4){background:var(--green)}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+/* hero */
+.hero{background:var(--black);color:var(--white)}
+.hero-in{max-width:1320px;margin:0 auto;padding:40px 32px 44px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brand img{width:44px;height:44px}
+.wordmark{font-weight:700;letter-spacing:.08em;font-size:18px}
+.hero h1{font-size:48px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:8px 0 12px}
+.hero p{color:var(--mist);max-width:680px;margin:0}
+.hero .eyebrow{color:var(--grey)}
+.tally{display:flex;gap:10px}
+.tally div{background:var(--navy);border-radius:10px;padding:12px 16px;min-width:110px}
+.tally b{display:block;font-size:28px;font-weight:600;line-height:1.1}
+.tally small{color:var(--mist);font-size:12px}
+.hero-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.btn{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:8px 14px;border:1px solid var(--mist);background:var(--white);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.dark{background:transparent;color:#fff;border-color:#3A4160}
+/* layout */
+.wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:32px}
+nav.toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:13.5px}
+nav.toc h4{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin:18px 0 6px}
+nav.toc a{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav.toc a:hover{background:var(--white)}
+nav.toc a .st{width:9px;height:9px;border-radius:50%;background:var(--wf2);flex:none;margin-top:6px}
+nav.toc a .st.ok{background:var(--green)}nav.toc a .st.chg{background:var(--red)}
+section.scr{background:var(--white);border:1px solid var(--line);border-radius:12px;margin:0 0 28px;overflow:hidden;scroll-margin-top:16px}
+.scr-head{padding:20px 24px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.scr-head h2{font-size:24px;font-weight:500;letter-spacing:-.01em;margin:2px 0 4px;line-height:1.25}
+.scr-head p{margin:0;color:var(--ink2);max-width:760px}
+.scr-head .eyebrow{color:var(--blue)}
+.who{font-size:12px;font-family:var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;color:var(--ink2)}
+.scr-body{display:block}
+.stage{background:var(--soft);padding:24px;display:flex;justify-content:safe center;align-items:flex-start;overflow:auto}
+.notes{border-top:1px solid var(--line);padding:20px 24px;font-size:13.5px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.notes ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.notes li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:600;font-family:var(--mono);flex:none;line-height:1}
+.review{border-left:1px solid var(--line);padding-left:24px}
+.review .eyebrow{color:var(--ink2);font-size:11px}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;font:inherit;font-size:13px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--white);cursor:pointer;color:var(--ink)}
+.seg button.on[data-v="ok"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.on[data-v="chg"]{background:var(--red);border-color:var(--red);color:#fff}
+.review textarea{width:100%;min-height:70px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical;color:var(--ink)}
+.review textarea:focus,.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.intro{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:28px}
+.intro h2{font-size:24px;font-weight:500;margin:0 0 8px}
+.prin{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.prin div{border:1px solid var(--line);border-radius:10px;padding:14px}
+.prin b{display:block;font-weight:500;margin-bottom:2px}
+.prin span{color:var(--ink2);font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.group-title{display:flex;align-items:center;gap:12px;margin:36px 0 14px}
+.group-title h3{font-size:24px;font-weight:500;margin:0;letter-spacing:-.01em}
+.group-title .eyebrow{color:var(--ink2)}
+footer{background:var(--black);color:var(--mist);margin-top:20px}
+footer .in{max-width:1320px;margin:0 auto;padding:24px 32px;display:flex;justify-content:space-between;gap:16px;font-size:13px;flex-wrap:wrap}
+footer em{color:#fff}
+
+/* ---------- wireframe primitives ---------- */
+.desk{width:100%;max-width:980px;min-width:820px;background:var(--white);border:1px solid var(--wf2);border-radius:10px;overflow:hidden;display:grid;grid-template-columns:150px 1fr;font-size:12px;min-height:520px;box-shadow:0 1px 0 var(--wf2)}
+.side{background:var(--black);color:var(--mist);padding:10px 8px;display:flex;flex-direction:column;gap:1px}
+.side .lg{display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;letter-spacing:.08em;font-size:11px;padding:2px 6px 6px}.side .lg small{font-weight:500;letter-spacing:0;color:var(--mist);font-size:10px}.side .bar4{height:3px;margin:0 6px 6px;border-radius:2px;overflow:hidden}
+.side .lg img{width:18px;height:18px}
+.side .sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--grey);text-transform:uppercase;padding:8px 6px 2px}
+.side .it{padding:4px 6px;border-radius:5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.side .it.on{background:var(--blue);color:#fff}
+.side .it svg{width:13px;height:13px;stroke-width:1.5}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--wf2)}
+.top .search{flex:1;background:var(--soft);border:1px solid var(--wf2);border-radius:6px;padding:5px 8px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--wf2);border-radius:4px;padding:0 4px;background:#fff;color:var(--ink2)}
+.av{width:22px;height:22px;border-radius:50%;background:var(--wf2);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--ink2);flex:none}
+.pad{padding:12px}
+.h{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--ink2)}
+.mut{color:var(--ink2)}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.between{justify-content:space-between}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.card{border:1px solid var(--wf2);border-radius:8px;padding:9px;background:#fff}
+.card.soft{background:var(--soft)}
+.ln{height:7px;border-radius:4px;background:var(--wf);margin:4px 0}
+.ln.w40{width:40%}.ln.w60{width:60%}.ln.w80{width:80%}.ln.w30{width:30%}
+.img{background:repeating-linear-gradient(45deg,var(--wf) 0 6px,var(--soft) 6px 12px);border:1px solid var(--wf2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:11px;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:999px;border:1px solid var(--wf2);background:#fff;white-space:nowrap;color:var(--ink)}
+.chip.ok{background:#E3F4EA;border-color:#B5E0C6;color:#04622F}
+.chip.warn{background:#F7F4D9;border-color:#E3DD9E;color:#5E5810}
+.chip.bad{background:#F9E1E1;border-color:#EDB2B2;color:#8E1214}
+.chip.info{background:#E8EAF6;border-color:#C5C9E6;color:#3C4485}
+.chip svg{width:11px;height:11px;stroke-width:1.5}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;border-radius:6px;padding:4px 9px;border:1px solid var(--wf2);background:#fff;white-space:nowrap;color:var(--ink)}
+.b.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.b.d{background:var(--navy);border-color:var(--navy);color:#fff}
+.b.r{background:var(--red);border-color:var(--red);color:#fff}
+.b svg{width:12px;height:12px;stroke-width:1.5}
+.kpi{background:var(--soft);border-radius:8px;padding:8px}
+.kpi small{color:var(--ink2);font-size:10.5px;display:block}
+.kpi b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink2);border-bottom:1px solid var(--wf2);padding:5px 6px;font-size:10.5px}
+.tbl td{border-bottom:1px solid var(--wf);padding:5px 6px;vertical-align:middle}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.dot.g{background:var(--green)}.dot.y{background:var(--yellow)}.dot.r{background:var(--red)}.dot.b{background:var(--blue)}.dot.x{background:var(--grey)}
+.prog{height:5px;border-radius:3px;background:var(--wf);overflow:hidden}.prog i{display:block;height:100%;background:var(--blue)}
+.prog.g i{background:var(--green)}
+.map{background:#EEF1FA;border:1px solid var(--wf2);border-radius:8px;position:relative;overflow:hidden}
+.map .mk{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--wf2)}
+.map .ring{position:absolute;border:1.5px dashed var(--grey);border-radius:50%;opacity:.7}
+.kan{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.kan .colk{background:var(--soft);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:300px}
+.kan .colk>.row{font-size:10.5px;font-weight:600}
+.mini{border:1px solid var(--wf2);background:#fff;border-radius:6px;padding:6px}
+.mini b{font-weight:500;display:block}
+.sheet{border-left:1px solid var(--wf2);background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px}
+.check{display:flex;align-items:center;gap:6px}
+.check svg{width:13px;height:13px;stroke-width:1.5;flex:none}
+.c-ok{color:var(--green)}.c-warn{color:var(--caution)}.c-bad{color:var(--red)}.c-mut{color:var(--ink2)}
+.steps{display:flex;gap:3px}
+.steps span{flex:1;height:5px;border-radius:3px;background:var(--wf2)}
+.steps span.d{background:var(--green)}.steps span.a{background:var(--blue)}
+.tl{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--wf2);margin-left:6px;padding-left:12px}
+.tl>div{position:relative;padding:0 0 9px}
+.tl>div:before{content:"";position:absolute;left:-18px;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--wf2)}
+.tl>div.d:before{background:var(--green);border-color:var(--green)}
+.tl>div.a:before{background:var(--blue);border-color:var(--blue)}
+.tl>div.x:before{background:var(--red);border-color:var(--red)}
+.cal{display:grid;grid-template-columns:70px repeat(5,1fr);font-size:10.5px;border:1px solid var(--wf2);border-radius:8px;overflow:hidden}
+.cal>div{border-right:1px solid var(--wf);border-bottom:1px solid var(--wf);padding:4px;min-height:34px}
+.cal .hd{background:var(--soft);font-weight:600;min-height:0}
+.ev{border-radius:4px;padding:2px 4px;font-size:10px;margin-bottom:2px;border-left:3px solid}
+.ev.pm{background:#E8EAF6;border-color:var(--blue)}.ev.bf{background:#F9E1E1;border-color:var(--red)}.ev.ro{background:#E3F4EA;border-color:var(--green)}.ev.br{background:#F7F4D9;border-color:var(--yellow)}
+.palette{width:520px;margin:30px auto 0;background:#fff;border:1px solid var(--wf2);border-radius:12px;box-shadow:0 18px 40px rgba(6,9,18,.18);overflow:hidden}
+/* phone */
+.phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.phone{width:280px;background:var(--black);border-radius:38px;padding:10px;flex:none}
+.scrn{background:#fff;border-radius:30px;height:560px;overflow:hidden;display:flex;flex-direction:column;font-size:12px;position:relative}
+.scrn.dark{background:var(--black);color:#F0F2FF}
+.notch{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:10.5px;font-weight:600}
+.notch i{width:70px;height:18px;background:var(--black);border-radius:10px;display:block}
+.scrn.dark .notch i{background:#1A2035}
+.pb{padding:6px 14px;display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid var(--wf2);padding:7px 0 12px;font-size:10px;color:var(--ink2)}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:1px}
+.tabs svg{width:18px;height:18px;stroke-width:1.5}
+.tabs .on{color:var(--blue)}
+.big{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.hcard{background:var(--blue);color:#fff;border-radius:12px;padding:14px}
+.hcard .sm{color:var(--mist);font-size:11px}
+.slide{background:#fff;color:var(--navy);border-radius:999px;padding:6px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}
+.slide .k{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center}
+.slide .k svg{width:16px;height:16px}
+.tile{border:1px solid var(--wf2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;min-height:64px;justify-content:center}
+.tile svg{width:20px;height:20px;stroke-width:1.5;color:var(--blue)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--wf2);margin:4px auto}
+.cta{background:var(--blue);color:#fff;border-radius:6px;padding:14px 12px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:600}
+.cta.g{background:var(--green)}.cta.r{background:var(--red)}.cta.o{background:#fff;color:var(--ink);border:1px solid var(--wf2)}
+.sec-l{font-size:10px;font-family:var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.banner{border-radius:8px;padding:8px 10px;font-size:11px;display:flex;gap:6px;align-items:flex-start}
+.banner.r{background:#F9E1E1;color:#8E1214}.banner.y{background:#F7F4D9;color:#5E5810}.banner.b{background:#E8EAF6;color:#3C4485}.banner.g{background:#E3F4EA;color:#04622F}
+.banner svg{width:14px;height:14px;flex:none;stroke-width:1.5;margin-top:1px}
+.timer{width:86px;height:86px;border-radius:50%;border:7px solid var(--wf);border-top-color:var(--blue);border-right-color:var(--blue);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:4px auto}
+.timer b{font-size:20px;font-weight:600;line-height:1}
+.cam{flex:1;border:1.5px dashed var(--mist);border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center;min-height:250px}
+.shutter{width:58px;height:58px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.shutter i{width:46px;height:46px;border-radius:50%;background:#fff;display:block}
+.sig{height:70px;border:1px dashed var(--wf2);border-radius:8px;display:flex;align-items:flex-end;padding:6px 10px;color:var(--ink2);font-size:10px}
+.stars{color:var(--blue);letter-spacing:2px;font-size:18px}
+.prow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--wf);padding:7px 0}
+.scrn.dark .sub{color:var(--mist)}
+@media (max-width:1100px){.hero-in{grid-template-columns:1fr}.hero h1{font-size:36px}.hero-actions{justify-content:flex-start}.wrap{grid-template-columns:1fr;padding:20px}nav.toc{display:none}.scr-body{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.review{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+@media print{nav.toc,.hero-actions,.review .seg,.review textarea{display:none}.wrap{grid-template-columns:1fr}section.scr{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bar4"><span></span><span></span><span></span><span></span></div>
+  <div class="hero-in">
+    <div>
+      <div class="brand"><img src="../ncons-logo.png" alt="NCONS logo"><span class="wordmark">NCONS</span></div>
+      <div class="eyebrow">FieldOps · UX wireframes · v0.1 for review</div>
+      <h1>One app for the whole engineer journey</h1>
+      <p>Source, onboard, dispatch, evidence, report, improve. 24 review sections and 33 screens across the operations desk, the engineer app and the client portal. Mark each screen <b>Approve</b> or <b>Needs change</b>, add notes, then copy your review back.</p>
+    </div>
+    <div>
+      <div class="tally">
+        <div><b id="tOk">0</b><small>Approved</small></div>
+        <div><b id="tChg">0</b><small>Needs change</small></div>
+        <div><b id="tOpen">24</b><small>Not reviewed</small></div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn dark" id="resetReview" type="button">Clear review</button>
+        <button class="btn primary" id="copyReview" type="button">Copy review notes</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" id="toc" aria-label="Screens"></nav>
+<main id="main">
+
+<div class="intro">
+  <div class="eyebrow" style="color:var(--blue)">How to read this</div>
+  <h2>Design principles</h2>
+  <p class="sub" style="margin:0">Wireframes show layout, flow and content, not final visuals. Grey stripes are images or maps. Red pins match the numbered notes beside each screen. All names, sites and numbers are fictional demo data.</p>
+  <div class="prin">
+    <div><b>One next step, always</b><span>Every screen leads with the single action that matters now.</span></div>
+    <div><b>Do, don't fill</b><span>Swipe, scan and camera over forms. 70% of data is captured automatically.</span></div>
+    <div><b>Gates, not reminders</b><span>A job cannot move forward until its evidence exists.</span></div>
+    <div><b>Calm until it matters</b><span>Colour means status only. Only actionable items notify.</span></div>
+    <div><b>Built for the field</b><span>56 px targets, gloves, sunlight mode, offline in comms rooms.</span></div>
+    <div><b>Respectful by design</b><span>Location only during jobs. Engineers see what is recorded.</span></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>Done / on track</span>
+    <span><i style="background:var(--yellow)"></i>Due soon / caution</span>
+    <span><i style="background:var(--red)"></i>Blocked / at risk</span>
+    <span><i style="background:var(--blue)"></i>Active / informational</span>
+  </div>
+  <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
+    <div class="eyebrow" style="color:var(--blue)">Patterns borrowed</div>
+    <p class="sub" style="margin:4px 0 10px">Interaction ideas taken from RemoFirst, Monzo and HSBC UK. We borrow the pattern, not their look.</p>
+    <div class="prin" style="margin-top:0">
+      <div><b>Activity feed and plain notifications</b><span>Monzo · M-13: a live feed of everything that happened on a job, and alerts that say exactly what happened.</span></div>
+      <div><b>Earnings in stages</b><span>Monzo pots · M-12: pending sign-off, approved, invoiced, paid. Plus a separate expense path (RemoFirst).</span></div>
+      <div><b>Pause, not delete</b><span>Monzo card freeze · D-13: pause dispatch in one tap, undo any time.</span></div>
+      <div><b>Recent picks</b><span>HSBC recent payees · D-07: engineers recently used at this site, one tap to offer.</span></div>
+      <div><b>Your own home</b><span>HSBC customisable home · D-01: each role pins the widgets it uses most.</span></div>
+      <div><b>Time per step and generated contracts</b><span>RemoFirst · D-05: expected days per onboarding step, contract generated from the employment type.</span></div>
+      <div><b>Face ID for risky actions</b><span>HSBC secure key · build: Face ID or PIN for invoice approval and bank detail changes.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= DESKTOP ======================= -->
+<div class="group-title"><span class="eyebrow">Part A</span><h3>Operations desk</h3><span class="who">PM · dispatcher · recruiter · finance</span></div>
+
+<section class="scr" id="D01" data-title="Needs you (home)">
+  <div class="scr-head"><div><div class="eyebrow">D-01 · Overview</div><h2>Needs you</h2><p>The home screen is a single prioritised queue across every menu. The goal each day is an empty queue, like inbox zero.</p></div><span class="who">PM, dispatcher</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="overview"></div><div class="main">
+      <div class="top"><div class="search"><i data-lucide="search"></i>Search engineers, jobs, SALCODEs… <span class="kbd">⌘K</span></div><span class="chip info">Role: PM</span><span class="av">KS</span></div>
+      <div class="pad col">
+        <div class="row between"><div><div class="h">Good morning. 7 things need you <span class="pin">1</span></div><div class="sub">Tuesday 8 December · Germany</div></div><div class="row"><span class="b">Today</span><span class="b">This week</span><span class="b"><i data-lucide="layout-grid"></i>Customise</span></div></div>
+        <div class="g5">
+          <div class="kpi"><small>Jobs today</small><b>23</b></div>
+          <div class="kpi"><small>On time</small><b>91%</b></div>
+          <div class="kpi"><small>Open escalations</small><b style="color:var(--red)">2</b></div>
+          <div class="kpi"><small>SLA at risk</small><b>3</b></div>
+          <div class="kpi"><small>Ready to dispatch</small><b>41</b></div>
+        </div>
+        <div class="row" style="align-items:stretch;gap:10px">
+          <div class="col" style="flex:1.6">
+            <div class="row between"><b>Queue</b> <span class="pin">2</span></div>
+            <div class="card row between"><div class="row"><span class="dot r"></span><div><b>Escalation · No access</b><div class="sub">DEMO-KOE-014 · Lena H. · waiting 6 min</div></div></div><span class="b p">Open</span></div>
+            <div class="card row between"><div class="row"><span class="dot r"></span><div><b>Not en route by leave-by time</b><div class="sub">DEMO-MUC-003 · Tobias K. · P1 · 4h SLA</div></div></div><div class="row"><span class="b">Call</span><span class="b p">Swap backup</span></div></div>
+            <div class="card row between"><div class="row"><span class="dot y"></span><div><b>Work report to review</b><div class="sub">DEMO-HAM-021 · Switch swap · submitted 18:42</div></div></div><span class="b">Review</span></div>
+            <div class="card row between"><div class="row"><span class="dot y"></span><div><b>Insurance expires in 9 days</b><div class="sub">Marta W. · contractor · blocks dispatch on 17 Dec</div></div></div><span class="b">Request</span></div>
+            <div class="card row between"><div class="row"><span class="dot b"></span><div><b>Briefing call not booked</b><div class="sub">Thu job DEMO-BON-007 · visit in 2 days</div></div></div><span class="b">Book</span></div>
+          </div>
+          <div class="col" style="flex:1">
+            <div class="row between"><b>Coverage today</b><span class="pin">3</span></div>
+            <div class="map" style="height:230px">
+              <div class="ring" style="left:40%;top:8%;width:70px;height:70px"></div>
+              <div class="ring" style="left:12%;top:38%;width:80px;height:80px"></div>
+              <div class="ring" style="left:55%;top:55%;width:90px;height:90px"></div>
+              <span class="mk" style="left:50%;top:20%;background:var(--green)"></span>
+              <span class="mk" style="left:24%;top:50%;background:var(--red)"></span>
+              <span class="mk" style="left:28%;top:57%;background:var(--green)"></span>
+              <span class="mk" style="left:68%;top:70%;background:var(--yellow)"></span>
+              <span class="mk" style="left:72%;top:63%;background:var(--blue)"></span>
+            </div>
+            <div class="card soft"><b>Gaps</b><div class="sub">Cluster C12 Cologne: 1 Gold engineer for 23 sites. Recruit 2.</div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Greeting carries a count, so the PM knows the size of the day at a glance.</span></li>
+    <li><span class="pin">2</span><span>One queue mixes escalations, late engineers, reviews, expiries and bookings, ordered by severity and SLA. Each row has its own action button, so most items close without leaving the page.</span></li>
+    <li><span class="pin">3</span><span>Live coverage map with cluster rings. Gaps link straight to Sourcing with the cluster pre-filtered.</span></li>
+  </ol><div class="review" data-id="D01"></div></div></div>
+</section>
+
+<section class="scr" id="D02" data-title="Command bar">
+  <div class="scr-head"><div><div class="eyebrow">D-02 · Everywhere</div><h2>Command bar (⌘K)</h2><p>Type to jump or act from any screen. Power users never touch the menu.</p></div><span class="who">All desk roles</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="dispatch"></div><div class="main" style="background:#F4F5FA">
+      <div class="palette">
+        <div class="row" style="padding:12px;border-bottom:1px solid var(--wf2);font-size:14px"><i data-lucide="search"></i><span>assign koe<span style="border-right:2px solid var(--blue);margin-left:1px"></span></span><span class="pin" style="margin-left:auto">1</span></div>
+        <div style="padding:6px">
+          <div class="sec-l" style="padding:4px 8px">Actions</div>
+          <div class="row between" style="background:var(--soft);border-radius:6px;padding:7px 8px"><span class="row"><i data-lucide="user-check"></i>Assign engineer to DEMO-KOE-014</span><span class="kbd">↵</span></div>
+          <div class="row" style="padding:7px 8px"><i data-lucide="calendar-plus"></i>Book briefing call for DEMO-KOE-014</div>
+          <div class="sec-l" style="padding:8px 8px 4px">Sites <span class="pin">2</span></div>
+          <div class="row" style="padding:7px 8px"><i data-lucide="map-pin"></i>DEMO-KOE-014 · Cologne · escort required</div>
+          <div class="row" style="padding:7px 8px"><i data-lucide="map-pin"></i>DEMO-KOE-022 · Cologne · Corning only</div>
+          <div class="sec-l" style="padding:8px 8px 4px">Engineers</div>
+          <div class="row" style="padding:7px 8px"><span class="av">LH</span>Lena Hoffmann · Gold · C12 · available</div>
+        </div>
+        <div class="row" style="padding:8px 12px;border-top:1px solid var(--wf2);color:var(--grey)"><span class="kbd">↑↓</span>move <span class="kbd">↵</span>open <span class="kbd">A</span>assign <span class="kbd">E</span>escalate <span class="pin" style="margin-left:auto">3</span></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Natural input: verbs plus fragments ("assign koe") match actions and records together.</span></li>
+    <li><span class="pin">2</span><span>Results show the key fact inline (site rules, tier, availability) so you choose without opening.</span></li>
+    <li><span class="pin">3</span><span>Single-key shortcuts for the most common actions across the desk.</span></li>
+  </ol><div class="review" data-id="D02"></div></div></div>
+</section>
+
+<section class="scr" id="D03" data-title="Sourcing pipeline">
+  <div class="scr-head"><div><div class="eyebrow">D-03 · Sourcing</div><h2>Sourcing pipeline</h2><p>Board from lead to selected. Paste a LinkedIn link or drop a CV to add a candidate.</p></div><span class="who">Recruiter, PM</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="sourcing"></div><div class="main">
+      <div class="top"><div class="search"><i data-lucide="link"></i>Paste LinkedIn URLs or drop CVs here <span class="pin">1</span></div><span class="b p"><i data-lucide="plus"></i>Add candidate</span></div>
+      <div class="pad col">
+        <div class="row"><span class="chip info">Cluster: all</span><span class="chip">Employment: all 7</span><span class="chip">Skills: Cisco R&amp;S</span><span class="chip">Language: German B2+</span><span class="pin">2</span></div>
+        <div class="kan">
+          <div class="colk"><div class="row between">Lead <span class="mut">14</span></div><div class="mini"><b>Jonas R.</b><span class="mut">Hamburg · C10</span></div><div class="mini"><b>Ayşe D.</b><span class="mut">Berlin · C11</span></div><div class="mini"><b>Piotr N.</b><span class="mut">Leipzig · C11</span></div></div>
+          <div class="colk"><div class="row between">CV in <span class="mut">9</span></div><div class="mini"><b>Mia S.</b><span class="mut">Munich · C14</span><div class="row"><span class="chip">CV 2026</span></div></div><div class="mini"><b>Felix B.</b><span class="mut">Essen · C12</span></div></div>
+          <div class="colk"><div class="row between">Screened <span class="mut">6</span></div><div class="mini" style="border-color:var(--blue)"><b>Lena H.</b><span class="mut">Cologne · C12</span><div class="row" style="flex-wrap:wrap;gap:3px;margin-top:3px"><span class="chip ok">CCNA</span><span class="chip ok">DE C1</span><span class="chip ok">Car</span></div><span class="pin" style="margin-top:4px">3</span></div><div class="mini"><b>Omar K.</b><span class="mut">Mainz · C13</span><div class="row" style="margin-top:3px"><span class="chip warn">Licence?</span></div></div></div>
+          <div class="colk"><div class="row between">Interview <span class="mut">4</span></div><div class="mini"><b>Sara P.</b><span class="mut">Thu 10:00 · Teams</span></div></div>
+          <div class="colk"><div class="row between">Shortlist <span class="mut">3</span></div><div class="mini"><b>Daniel F.</b><span class="mut">Score 4.4 · Hire</span></div></div>
+          <div class="colk" style="background:#E8EAF6"><div class="row between">Selected <span class="mut">2</span></div><div class="mini"><b>Nina W.</b><span class="mut">→ Onboarding</span></div><span class="pin">4</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Bulk paste of LinkedIn URLs or CV drop creates cards automatically, with name and city parsed.</span></li>
+    <li><span class="pin">2</span><span>Filters by cluster, the 7 employment types, skills and language level (CEFR).</span></li>
+    <li><span class="pin">3</span><span>Cards show screening chips: green passed, yellow to check. Drag to move stage.</span></li>
+    <li><span class="pin">4</span><span>Selected hands over to Onboarding automatically, with the right checklist for the employment type.</span></li>
+  </ol><div class="review" data-id="D03"></div></div></div>
+</section>
+
+<section class="scr" id="D04" data-title="Candidate screening">
+  <div class="scr-head"><div><div class="eyebrow">D-04 · Sourcing</div><h2>Candidate profile and screening</h2><p>Opens as a side panel over the board. Screening, interview scorecard and outreach in one place.</p></div><span class="who">Recruiter</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk" style="grid-template-columns:150px 1fr 330px"><div class="side" data-nav="sourcing"></div>
+      <div class="main" style="background:#F4F5FA"><div class="pad col"><div class="ln w60"></div><div class="ln w80"></div><div class="img" style="height:380px">Pipeline board (dimmed)</div></div></div>
+      <div class="sheet">
+        <div class="row between"><div class="row"><span class="av" style="width:34px;height:34px">LH</span><div><div class="h">Lena Hoffmann</div><div class="sub">Cologne · C12 · 14 km from hub</div></div></div><i data-lucide="x"></i></div>
+        <div class="row"><span class="chip info">Screened</span><span class="chip">Contractor (freelance)</span><span class="pin">1</span></div>
+        <div class="row" style="border-bottom:1px solid var(--wf2);gap:12px;padding-bottom:4px"><b style="color:var(--blue)">Screening</b><span class="mut">Interview</span><span class="mut">CV</span><span class="mut">Messages</span><span class="mut">Timeline</span></div>
+        <div class="col" style="gap:5px"><span class="sec-l">Must have <span class="pin">2</span></span>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Cisco routing and switching · CCNA 2025</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Driving licence B · own car</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">German C1 · English B2</span></div>
+          <div class="check c-warn"><i data-lucide="circle-dashed"></i><span style="color:var(--ink)">Right to work · to verify</span></div>
+          <span class="sec-l" style="margin-top:4px">Fit</span>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Structured cabling, fibre (LC/SC)</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Travel radius 80 km · out of hours yes</span></div>
+          <div class="check c-mut"><i data-lucide="circle"></i><span style="color:var(--ink)">Notice period · day rate expectation</span></div>
+        </div>
+        <div class="card soft"><b>Match for C12</b> <span class="chip ok">86%</span> <span class="pin">3</span><div class="sub">Covers 4 of 5 open skills in cluster</div></div>
+        <div class="row" style="margin-top:auto"><span class="b">Reject</span><span class="b">Hold</span><span class="b p" style="flex:1">Book interview</span><span class="pin">4</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Employment type chosen at screening drives the onboarding checklist and contract later.</span></li>
+    <li><span class="pin">2</span><span>Must-have checks first (skills, licence, language, right to work), then fit. Each check is one tap.</span></li>
+    <li><span class="pin">3</span><span>Match score against open needs in the candidate's cluster.</span></li>
+    <li><span class="pin">4</span><span>One primary action. Rejection asks for a reason (used in sourcing reports).</span></li>
+  </ol><div class="review" data-id="D04"></div></div></div>
+</section>
+
+<section class="scr" id="D05" data-title="Onboarding tracker">
+  <div class="scr-head"><div><div class="eyebrow">D-05 · Onboarding</div><h2>Onboarding tracker</h2><p>Every selected candidate on one page, with progress through documents, background check, contract, induction, kit and site clearance.</p></div><span class="who">Onboarding coordinator</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="onboarding"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Onboarding · 6 in progress</div><span class="b">Target: ready in 10 days <span class="pin">1</span></span></div>
+      <table class="tbl">
+        <tr><th>Engineer</th><th>Type</th><th>Docs <span class="mut">1–3 d</span></th><th>BGV <span class="mut">2–5 d</span></th><th>Contract <span class="mut">1 d</span></th><th>Induction <span class="mut">2 d</span></th><th>Kit and PPE <span class="mut">3 d</span></th><th>Sites</th><th>Ready</th></tr>
+        <tr><td><b>Nina W.</b><div class="mut">C11 · day 4</div></td><td>Permanent</td><td><span class="chip ok">6/6</span></td><td><span class="chip warn">Waiting</span></td><td><span class="chip ok">Signed</span></td><td><span class="chip info">2/5</span></td><td><span class="chip warn">Shipped</span></td><td><span class="chip">0/3</span></td><td><div class="prog" style="width:70px"><i style="width:55%"></i></div></td></tr>
+        <tr><td><b>Daniel F.</b><div class="mut">C14 · day 2</div></td><td>Contractor</td><td><span class="chip warn">4/7</span></td><td><span class="chip">Not started</span></td><td><span class="b p" style="padding:1px 7px">Generate</span></td><td><span class="chip">0/5</span></td><td><span class="chip">Sizes</span></td><td><span class="chip">0/2</span></td><td><div class="prog" style="width:70px"><i style="width:20%"></i></div></td></tr>
+        <tr><td><b>Sara P.</b><div class="mut">C13 · day 9</div></td><td>Fixed-term</td><td><span class="chip ok">6/6</span></td><td><span class="chip ok">Clear</span></td><td><span class="chip ok">Signed</span></td><td><span class="chip ok">5/5</span></td><td><span class="chip ok">Received</span></td><td><span class="chip bad">Blocked</span></td><td><div class="prog g" style="width:70px"><i style="width:92%"></i></div></td></tr>
+      </table>
+      <div class="row" style="align-items:stretch">
+        <div class="card" style="flex:1"><div class="row between"><b>Daniel F. · Contractor checklist</b><span class="pin">2</span></div>
+          <div class="g2" style="margin-top:6px">
+            <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">ID / passport</span></div>
+            <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Business registration</span></div>
+            <div class="check c-warn"><i data-lucide="circle-dashed"></i><span style="color:var(--ink)">VAT ID</span></div>
+            <div class="check c-warn"><i data-lucide="circle-dashed"></i><span style="color:var(--ink)">Liability insurance</span></div>
+            <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Bank details</span></div>
+            <div class="check c-mut"><i data-lucide="circle"></i><span style="color:var(--ink)">Data processing agreement</span></div>
+          </div></div>
+        <div class="card" style="flex:.8"><div class="row between"><b>Sara P. blocked</b><span class="pin">3</span></div><div class="sub">Site induction for DEMO-FRA-002 not completed. Assigned in Learn, due Friday.</div><span class="b" style="margin-top:6px">Nudge engineer</span></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Target time to ready-for-dispatch, tracked per person and reported as onboarding cycle time.</span></li>
+    <li><span class="pin">2</span><span>Checklist changes with employment type: permanent, part-time, fixed-term, retainer, contractor, agency, ad-hoc.</span></li>
+    <li><span class="pin">3</span><span>Blockers are explained in plain words with the fix and an owner.</span></li>
+  </ol><div class="review" data-id="D05"></div></div></div>
+</section>
+
+<section class="scr" id="D06" data-title="Scheduling">
+  <div class="scr-head"><div><div class="eyebrow">D-06 · Scheduling</div><h2>Scheduling</h2><p>Planned work (installs, rollouts, preventive maintenance) and break-fix in one calendar, with capacity per cluster.</p></div><span class="who">PM, dispatcher</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="scheduling"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Week 50 · Cluster C12 Cologne</div><div class="row"><span class="chip info">Capacity 82%</span><span class="pin">1</span><span class="b p"><i data-lucide="plus"></i>Plan work</span></div></div>
+      <div class="cal">
+        <div class="hd"></div><div class="hd">Mon 7</div><div class="hd">Tue 8</div><div class="hd">Wed 9</div><div class="hd">Thu 10</div><div class="hd">Fri 11</div>
+        <div class="mut">Lena H.</div><div><div class="ev ro">Rollout · AP x6</div></div><div><div class="ev bf">P2 · Switch swap</div></div><div><div class="ev ro">Rollout · AP x6</div></div><div><div class="ev br">Briefing 15:30</div><div class="ev pm">PM · DEMO-BON-007</div></div><div></div>
+        <div class="mut">Felix B.</div><div><div class="ev pm">PM · DEMO-KOE-022</div></div><div></div><div><div class="ev bf">P1 · Link down</div></div><div></div><div><div class="ev ro">Rack and stack</div></div>
+        <div class="mut">Retainer pool</div><div></div><div><div class="ev bf">Standby P1</div></div><div><div class="ev bf">Standby P1</div></div><div><div class="ev bf">Standby P1</div></div><div><div class="ev bf">Standby P1</div></div>
+        <div class="mut">Unassigned</div><div></div><div><div class="ev pm" style="border-style:dashed">PM · 3 sites <span class="pin">2</span></div></div><div></div><div></div><div></div>
+      </div>
+      <div class="row"><span class="chip"><span class="dot b"></span>Preventive maintenance</span><span class="chip"><span class="dot r"></span>Break-fix</span><span class="chip"><span class="dot g"></span>Rollout</span><span class="chip"><span class="dot y"></span>Briefing call</span><span class="pin">3</span></div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Capacity shows how full the cluster is, so planned work never eats the break-fix standby.</span></li>
+    <li><span class="pin">2</span><span>Unassigned work sits in its own row; drag onto an engineer to assign. Recurring maintenance generates jobs automatically.</span></li>
+    <li><span class="pin">3</span><span>Mandatory briefing calls appear on the calendar 2–3 days before each visit.</span></li>
+  </ol><div class="review" data-id="D06"></div></div></div>
+</section>
+
+<section class="scr" id="D07" data-title="Dispatch board">
+  <div class="scr-head"><div><div class="eyebrow">D-07 · Dispatch</div><h2>Dispatch board</h2><p>Freshservice tickets become jobs. Suggested engineers are ranked by distance, availability, skills, site clearance and tier.</p></div><span class="who">Dispatcher</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk" style="grid-template-columns:150px 250px 1fr"><div class="side" data-nav="dispatch"></div>
+      <div style="border-right:1px solid var(--wf2);padding:10px;display:flex;flex-direction:column;gap:6px">
+        <div class="row between"><b>Jobs inbox</b><span class="chip info">Freshservice <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></span></div>
+        <div class="card" style="border-color:var(--blue)"><div class="row between"><b>#48213 · Link down</b><span class="chip bad">P1</span></div><div class="sub">DEMO-KOE-014 · C12</div><div class="row between"><span class="mut">SLA</span><b style="color:var(--red)">3h 12m</b></div></div>
+        <div class="card"><div class="row between"><b>#48207 · AP offline</b><span class="chip warn">P2</span></div><div class="sub">DEMO-HAM-021 · C10</div><div class="row between"><span class="mut">SLA</span><b>6h 40m</b></div></div>
+        <div class="card"><div class="row between"><b>#48199 · Patch request</b><span class="chip">P3</span></div><div class="sub">DEMO-MUC-003 · C14</div><div class="row between"><span class="mut">SLA</span><b>NBD</b></div></div>
+      </div>
+      <div class="main"><div class="pad col">
+        <div class="row between"><div><div class="h">#48213 · Link down at DEMO-KOE-014</div><div class="sub">Needs: Cisco R&amp;S · spare C9300 · escort required</div></div><span class="chip bad">Escort only</span></div>
+        <div class="map" style="height:150px"><span class="mk" style="left:45%;top:40%;background:var(--red);width:16px;height:16px"></span><span class="mk" style="left:30%;top:60%;background:var(--green)"></span><span class="mk" style="left:60%;top:25%;background:var(--green)"></span><span class="mk" style="left:70%;top:70%;background:var(--grey)"></span><span class="mk" style="left:52%;top:62%;background:var(--blue);border-radius:3px"></span></div>
+        <div class="row between"><b>Suggested engineers</b><span class="pin">2</span></div><div class="row"><span class="mut">Recently at this site:</span><span class="chip">Lena H. · 3 jobs</span><span class="chip">Felix B. · 1 job</span></div>
+        <table class="tbl"><tr><th>Engineer</th><th>Tier</th><th>Drive</th><th>Skills</th><th>Site cleared</th><th>Compliance</th><th></th></tr>
+          <tr><td><b>Lena H.</b> <span class="mut">Contractor</span></td><td><span class="chip ok">Gold</span></td><td>22 min</td><td><span class="chip ok">5/5</span></td><td><span class="chip ok">Yes</span></td><td><span class="chip ok">Valid</span></td><td><span class="b p">Offer</span></td></tr>
+          <tr><td><b>Felix B.</b> <span class="mut">Permanent</span></td><td><span class="chip info">Silver</span></td><td>35 min</td><td><span class="chip ok">5/5</span></td><td><span class="chip ok">Yes</span></td><td><span class="chip ok">Valid</span></td><td><span class="b">Offer</span></td></tr>
+          <tr style="opacity:.6"><td><b>Marta W.</b> <span class="mut">Contractor</span></td><td><span class="chip ok">Gold</span></td><td>18 min</td><td><span class="chip ok">5/5</span></td><td><span class="chip ok">Yes</span></td><td><span class="chip bad">Insurance</span></td><td><span class="mut">Blocked <span class="pin">3</span></span></td></tr>
+        </table>
+        <div class="row"><span class="b">Offer to top 3 (waterfall)</span><span class="b d">Assign directly</span><span class="pin">4</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Tickets arrive from Freshservice by webhook, with polling as a fallback. SALCODE maps the ticket to the site and cluster.</span></li>
+    <li><span class="pin">2</span><span>Ranking uses drive time (including the warehouse stop when spares are needed), skills, site clearance and tier.</span></li>
+    <li><span class="pin">3</span><span>Compliance hard block: an engineer with an expired item cannot be offered, and the reason is shown.</span></li>
+    <li><span class="pin">4</span><span>Waterfall offer: permanent and retainer first, then Gold contractors, then ad-hoc. Assignment writes back to Freshservice.</span></li>
+  </ol><div class="review" data-id="D07"></div></div></div>
+</section>
+
+<section class="scr" id="D08" data-title="Job timeline">
+  <div class="scr-head"><div><div class="eyebrow">D-08 · Dispatch</div><h2>Job timeline and evidence</h2><p>Every job is a timeline of gates. Evidence, escalations and the work report all hang off it.</p></div><span class="who">Dispatcher, PM</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="dispatch"></div><div class="main"><div class="pad">
+      <div class="row between"><div><div class="h">#48213 · Link down · DEMO-KOE-014</div><div class="sub">Lena H. · Gold · contractor · P1 · SLA 4h</div></div><div class="row"><span class="chip info">On site</span><span class="b"><i data-lucide="phone"></i>Call</span><span class="b">Open in Freshservice</span></div></div>
+      <div class="steps" style="margin:10px 0"><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span></span></div>
+      <div class="row" style="align-items:flex-start;gap:14px">
+        <div style="flex:1"><div class="row between"><b>Gates</b><span class="pin">1</span></div>
+          <div class="tl" style="margin-top:6px">
+            <div class="d"><b>Accepted</b> <span class="mut">07:02 · job pack acknowledged</span></div>
+            <div class="d"><b>Briefing</b> <span class="mut">Short-form call 07:05 (P1) · 6 min</span></div>
+            <div class="d"><b>Ready to go</b> <span class="mut">07:21 · PPE, toolkit, materials ticked · photo</span></div>
+            <div class="d"><b>Warehouse</b> <span class="mut">07:48 · C9300 SN FOC2391X booked out</span></div>
+            <div class="d"><b>Checked in</b> <span class="mut">08:31 · 38 m from site · arrival and PPE photo</span></div>
+            <div class="x"><b>Escalation · No access</b> <span class="mut">08:36 · resolved 08:49 · SLA paused 13 min</span> <span class="pin">2</span></div>
+            <div class="a"><b>Work steps</b> <span class="mut">4 of 7 done</span></div>
+            <div><b>Close-out</b> <span class="mut">report, sign-off, declarations</span></div>
+          </div>
+        </div>
+        <div style="width:260px" class="col"><div class="row between"><b>Evidence</b><span class="pin">3</span></div>
+          <div class="g3"><div class="img" style="height:56px">Site front</div><div class="img" style="height:56px">PPE</div><div class="img" style="height:56px">Toolkit</div><div class="img" style="height:56px">Serial</div><div class="img" style="height:56px">Before</div><div class="img" style="height:56px;opacity:.5">After</div></div>
+          <div class="mut">Each photo: time, GPS, job, SALCODE, tamper check</div>
+          <div class="card soft"><b>Photo consent</b><div class="sub">Site contact M. Braun agreed 08:52</div></div>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Seven gates from accept to close-out. A gate turns green only when its evidence exists.</span></li>
+    <li><span class="pin">2</span><span>Escalations sit in the timeline. Client-caused delays pause the SLA clock, with reason.</span></li>
+    <li><span class="pin">3</span><span>Evidence is taken in-app only, stamped and hash-checked. Work photos appear only with the site contact's consent.</span></li>
+  </ol><div class="review" data-id="D08"></div></div></div>
+</section>
+
+<section class="scr" id="D09" data-title="Escalation board">
+  <div class="scr-head"><div><div class="eyebrow">D-09 · Dispatch</div><h2>Escalation board</h2><p>Live issues from engineers on site, routed by the client's escalation matrix, with acknowledgement and resolution timers.</p></div><span class="who">Dispatcher, PM, client manager</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="escalations"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Escalations · 3 open</div><div class="row"><span class="chip bad">1 over 5 min</span><span class="pin">1</span></div></div>
+      <table class="tbl"><tr><th>Timer</th><th>Category</th><th>Job and site</th><th>Engineer</th><th>Holder</th><th>Next level</th><th></th></tr>
+        <tr><td><b style="color:var(--red)">06:12</b><div class="mut">ack overdue</div></td><td><span class="chip bad"><i data-lucide="door-closed"></i>No access</span></td><td>#48213 · DEMO-KOE-014</td><td>Lena H.</td><td>Dispatcher</td><td>PM in 0:00 → now</td><td><span class="b p">Take</span></td></tr>
+        <tr><td><b style="color:var(--caution)">18:40</b><div class="mut">plan due 30:00</div></td><td><span class="chip warn"><i data-lucide="network"></i>Technical</span></td><td>#48190 · DEMO-HAM-009</td><td>Jonas R.</td><td>NOC · A. Weber</td><td>Tech lead in 11:20</td><td><span class="b">Join bridge</span></td></tr>
+        <tr><td><b>02:05</b></td><td><span class="chip info"><i data-lucide="file-plus"></i>Out of scope</span></td><td>#48177 · DEMO-MUC-003</td><td>Tobias K.</td><td>PM</td><td>Client manager in 27:55</td><td><span class="b">Decide</span></td></tr>
+      </table>
+      <div class="row" style="align-items:stretch">
+        <div class="card" style="flex:1"><div class="row between"><b>#48213 · No access</b><span class="pin">2</span></div>
+          <div class="g2" style="margin-top:6px"><div class="img" style="height:70px">Engineer photo</div><div class="card soft"><b>Voice note → text</b><div class="sub">"Security says escort booked for 10:00, not 08:30."</div></div></div>
+          <div class="row" style="margin-top:6px"><span class="b">Call site contact</span><span class="b">Pause SLA (client cause)</span><span class="b p">Resolve</span></div>
+        </div>
+        <div class="card soft" style="width:230px"><b>Routing for this client</b><span class="pin">3</span><div class="sub" style="margin-top:4px">Access → Dispatcher (5 min) → PM (30 min) → Client manager</div><div class="sub">Safety → 112 first → PM + H&amp;S lead now</div></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Countdown timers for acknowledgement (5 min) and a resolution plan (30 min). Expiry auto-escalates to the next level.</span></li>
+    <li><span class="pin">2</span><span>Photos and voice notes from the engineer, with call, SLA pause and resolve in one row.</span></li>
+    <li><span class="pin">3</span><span>Escalation matrix set per client and site in Clients and SLAs.</span></li>
+  </ol><div class="review" data-id="D09"></div></div></div>
+</section>
+
+<section class="scr" id="D10" data-title="Site profile (SALCODE)">
+  <div class="scr-head"><div><div class="eyebrow">D-10 · Sites</div><h2>Site profile by SALCODE</h2><p>Everything an engineer must know before arriving: access, map, comms rooms, health and safety, and site-specific rules.</p></div><span class="who">PM, engineers (read)</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="sites"></div><div class="main"><div class="pad col">
+      <div class="row between"><div><div class="mut" style="font-family:var(--mono)">DEMO-KOE-014</div><div class="h">Office campus · Cologne</div><div class="sub">Musterstraße 12, 50667 Köln · cluster C12 · warehouse Köln 9 km</div></div><span class="b">Edit · v7</span></div>
+      <div class="banner r"><i data-lucide="octagon-alert"></i><div><b>Site rules</b> · No access without escort. Corning cabling only. Photos only with site contact consent. <span class="pin">1</span></div></div>
+      <div class="row" style="align-items:stretch">
+        <div class="col" style="flex:1.2"><div class="img" style="height:170px">Site map and floor plan<br>Comms rooms marked: B1-COM, 3F-IDF <span class="pin">2</span></div>
+          <div class="g3"><div class="img" style="height:50px">Entrance</div><div class="img" style="height:50px">B1-COM</div><div class="img" style="height:50px">Rack A3</div></div></div>
+        <div class="col" style="flex:1">
+          <div class="card"><b>Access</b><div class="sub">Badge from reception · 24 h notice · ID required · hours 07:00–19:00</div></div>
+          <div class="card"><b>Health and safety</b><div class="sub">Site induction (12 min video and quiz) · PPE: boots, hi-vis · raised floor in B1</div></div>
+          <div class="card"><b>Contacts</b><div class="sub">Site contact M. Braun · security desk · escalation per matrix</div></div>
+          <div class="card soft"><div class="row between"><b>Cleared engineers</b><span class="pin">3</span></div><div class="row" style="margin-top:4px"><span class="av">LH</span><span class="av">FB</span><span class="av">MW</span><span class="mut">+4 · 2 need re-acknowledge (v7)</span></div></div>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Site-specific rules show as a red banner here, in the job pack and at check-in.</span></li>
+    <li><span class="pin">2</span><span>Map, floor plan and photos of entrance, comms rooms and racks.</span></li>
+    <li><span class="pin">3</span><span>Only cleared engineers (induction done, current version acknowledged) can be dispatched to this site.</span></li>
+  </ol><div class="review" data-id="D10"></div></div></div>
+</section>
+
+<section class="scr" id="D11" data-title="Warehouse and spares">
+  <div class="scr-head"><div><div class="eyebrow">D-11 · Warehouse</div><h2>Warehouse and spares</h2><p>Stock per cluster warehouse, spares out with engineers, returns due and RMA chain of custody.</p></div><span class="who">Dispatcher, PM</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="warehouse"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Warehouse Köln · C12</div><div class="row"><span class="chip">Köln</span><span class="chip">Hamburg</span><span class="chip">Berlin</span><span class="chip">+3</span></div></div>
+      <div class="g4"><div class="kpi"><small>In stock</small><b>142</b></div><div class="kpi"><small>Out with engineers</small><b>9</b></div><div class="kpi"><small>Returns overdue</small><b style="color:var(--red)">2</b></div><div class="kpi"><small>Below minimum</small><b style="color:var(--caution)">3</b></div></div>
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:1"><div class="row between"><b>Stock</b><span class="pin">1</span></div>
+          <table class="tbl"><tr><th>Item</th><th>On hand</th><th>Min</th><th>Status</th></tr>
+            <tr><td>Cisco C9300-48P</td><td>2</td><td>3</td><td><span class="chip warn">Reorder</span></td></tr>
+            <tr><td>SFP-10G-SR</td><td>24</td><td>10</td><td><span class="chip ok">OK</span></td></tr>
+            <tr><td>Meraki MR46</td><td>6</td><td>4</td><td><span class="chip ok">OK</span></td></tr>
+            <tr><td>Corning LC-LC 3 m</td><td>40</td><td>20</td><td><span class="chip ok">OK</span></td></tr></table></div>
+        <div style="flex:1"><div class="row between"><b>Out with engineers</b><span class="pin">2</span></div>
+          <table class="tbl"><tr><th>Serial</th><th>Engineer</th><th>Job</th><th>Due back</th></tr>
+            <tr><td>FOC2391X</td><td>Lena H.</td><td>#48213</td><td>Fitted ✓</td></tr>
+            <tr><td>FOC2207A</td><td>Felix B.</td><td>#48102</td><td><span class="chip bad">2 days over</span></td></tr>
+            <tr><td>RMA · FOC1988C</td><td>Lena H.</td><td>#48213</td><td><span class="chip info">Return faulty</span></td></tr></table></div>
+      </div>
+      <div class="card soft row between"><span><b>Flow</b> · warehouse check-in (GPS) → scan serial → booked out → fitted or returned → RMA <span class="pin">3</span></span></div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Minimum stock levels per warehouse trigger reorder alerts.</span></li>
+    <li><span class="pin">2</span><span>Every spare out is owned by a named engineer and job until fitted or returned. Overdue returns alert the dispatcher after 2 working days.</span></li>
+    <li><span class="pin">3</span><span>Faulty parts follow an RMA chain of custody to return or WEEE disposal.</span></li>
+  </ol><div class="review" data-id="D11"></div></div></div>
+</section>
+
+<section class="scr" id="D12" data-title="Work report review">
+  <div class="scr-head"><div><div class="eyebrow">D-12 · Dispatch</div><h2>Work report review</h2><p>Service desk approves or returns the engineer's report. Approval closes the Freshservice ticket and releases invoicing.</p></div><span class="who">Service desk</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="dispatch"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Work report · #48207 · DEMO-HAM-021</div><div class="row"><span class="chip ok">Quality 92</span><span class="pin">1</span></div></div>
+      <div class="row" style="align-items:flex-start;gap:12px">
+        <div class="col" style="flex:1.3">
+          <div class="card"><b>Summary</b><div class="sub">Found AP-3F-07 offline, PoE port err-disabled after loop. Replaced patch lead, re-enabled port Gi1/0/14, AP joined controller and broadcasts all SSIDs.</div></div>
+          <div class="g2"><div class="card"><b>Devices</b><div class="sub">No hardware swap · 1× Corning LC-LC 3 m used</div></div><div class="card"><b>Tests</b><div class="sub">Link up ✓ · ping ✓ · NOC confirmed ✓</div></div></div>
+          <div class="card"><b>Outcome</b> <span class="chip ok">Resolved</span><div class="sub">Root cause: patching error (client change). No follow-up.</div></div>
+        </div>
+        <div class="col" style="flex:1"><div class="row between"><b>Auto checks</b><span class="pin">2</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">All 7 gates complete</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Serials match warehouse</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Before and after photos (consent)</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Declarations signed</span></div>
+          <div class="check c-warn"><i data-lucide="circle-dashed"></i><span style="color:var(--ink)">Summary: cabinet locked not stated</span></div>
+          <div class="card soft"><b>Site sign-off</b><div class="sub">K. Lang · ★★★★★ · "Quick and tidy"</div></div>
+        </div>
+      </div>
+      <div class="row"><span class="b">Return with comment</span><span class="b">Preview PDF</span><span class="b p">Approve and close ticket</span><span class="pin">3</span></div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Report quality score (complete, on time, first-pass approval) feeds the engineer's tier.</span></li>
+    <li><span class="pin">2</span><span>The app checks gates, serials, photos and declarations so the reviewer only reads the narrative.</span></li>
+    <li><span class="pin">3</span><span>Approve creates the branded PDF, syncs notes to Freshservice, resolves the ticket and releases the contractor invoice.</span></li>
+  </ol><div class="review" data-id="D12"></div></div></div>
+</section>
+
+<section class="scr" id="D13" data-title="Engineer scorecard">
+  <div class="scr-head"><div><div class="eyebrow">D-13 · Engineers</div><h2>Engineer scorecard</h2><p>Live engineers with tier, ratings, training and compliance. The basis for coaching, quarterly reviews and priority dispatch.</p></div><span class="who">PM</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="engineers"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="row"><span class="av" style="width:36px;height:36px">LH</span><div><div class="h">Lena Hoffmann</div><div class="sub">Contractor · C12 · since Mar 2026 · 64 jobs</div></div></div><div class="row"><span class="chip ok">Gold</span><span class="b"><i data-lucide="snowflake"></i>Pause dispatch</span><span class="b">Plan review</span></div></div>
+      <div class="g5"><div class="kpi"><small>On time</small><b>97%</b></div><div class="kpi"><small>First-time fix</small><b>89%</b></div><div class="kpi"><small>Client rating</small><b>4.8</b></div><div class="kpi"><small>PPE compliance</small><b>100%</b></div><div class="kpi"><small>Report quality</small><b>91</b></div></div>
+      <span class="pin">1</span>
+      <div class="row" style="align-items:stretch">
+        <div class="card" style="flex:1"><div class="row between"><b>Skills matrix</b><span class="pin">2</span></div>
+          <table class="tbl"><tr><td>Cisco R&amp;S</td><td><span class="chip ok">CCNA · exp 2028</span></td></tr><tr><td>Meraki</td><td><span class="chip ok">CMNA</span></td></tr><tr><td>Fibre</td><td><span class="chip ok">Trained</span></td></tr><tr><td>Working at height</td><td><span class="chip warn">Renew in 21 days</span></td></tr></table></div>
+        <div class="card" style="flex:1"><div class="row between"><b>Learning and briefings</b><span class="pin">3</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Change briefing · new escalation SOP</span></div>
+          <div class="check c-warn"><i data-lucide="circle-dashed"></i><span style="color:var(--ink)">Site DEMO-KOE-014 rules v7 · acknowledge</span></div>
+          <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Annual safety instruction 2026</span></div>
+        </div>
+        <div class="card" style="flex:1"><b>Recent jobs</b>
+          <div class="sub">#48213 · ★★★★★</div><div class="sub">#48166 · ★★★★☆ · late 6 min</div><div class="sub">#48102 · ★★★★★</div></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Five measures make the rolling score: punctuality, first-time fix, client rating, PPE compliance, report quality. Score gives the tier: Gold, Silver, Bronze, Watch.</span></li>
+    <li><span class="pin">2</span><span>Skills and certificates with expiry. Expiring items appear in the Needs you queue.</span></li>
+    <li><span class="pin">3</span><span>Change briefings must be acknowledged before the next dispatch.</span></li>
+  </ol><div class="review" data-id="D13"></div></div></div>
+</section>
+
+<section class="scr" id="D14" data-title="Compliance dashboard">
+  <div class="scr-head"><div><div class="eyebrow">D-14 · Compliance</div><h2>Compliance dashboard</h2><p>One view of people, health and safety, data and security, supplier and audit compliance. Expired mandatory items block dispatch.</p></div><span class="who">PM, compliance lead</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="compliance"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Compliance · Germany</div><div class="row"><span class="chip ok">Score 94%</span><span class="b">Export audit pack</span><span class="pin">1</span></div></div>
+      <div class="g5">
+        <div class="card"><b>People</b><div class="prog g" style="margin:6px 0"><i style="width:96%"></i></div><span class="mut">2 due in 30 days</span></div>
+        <div class="card"><b>Health and safety</b><div class="prog" style="margin:6px 0"><i style="width:88%"></i></div><span class="mut">4 trainings due</span></div>
+        <div class="card"><b>Data and security</b><div class="prog g" style="margin:6px 0"><i style="width:98%"></i></div><span class="mut">DPIA current</span></div>
+        <div class="card"><b>Suppliers</b><div class="prog" style="margin:6px 0"><i style="width:90%"></i></div><span class="mut">1 insurance expiring</span></div>
+        <div class="card"><b>Audits</b><div class="prog g" style="margin:6px 0"><i style="width:100%"></i></div><span class="mut">ISO 27001 in Feb</span></div>
+      </div>
+      <div class="row between"><b>Expiring and blocked</b><span class="pin">2</span></div>
+      <table class="tbl"><tr><th>Item</th><th>Who</th><th>Expires</th><th>Effect</th><th></th></tr>
+        <tr><td>Public liability insurance</td><td>Marta W. · contractor</td><td><b style="color:var(--red)">Expired</b></td><td><span class="chip bad">Dispatch blocked</span></td><td><span class="b">Request</span></td></tr>
+        <tr><td>Criminal record certificate</td><td>Jonas R. · permanent</td><td>in 18 days</td><td><span class="chip warn">Will block</span></td><td><span class="b">Request</span></td></tr>
+        <tr><td>Agency deployment (18 months)</td><td>Piotr N. · via agency</td><td>in 41 days</td><td><span class="chip warn">Plan</span></td><td><span class="b">Review</span></td></tr>
+        <tr><td>Working time · 11 h rest</td><td>Felix B.</td><td>breach 9 Dec</td><td><span class="chip info">Incident</span></td><td><span class="b">Open</span></td></tr>
+      </table>
+      <div class="row"><span class="chip">People</span><span class="chip">Health and safety</span><span class="chip">Data and security</span><span class="chip">Suppliers</span><span class="chip">Policies</span><span class="chip">Audits</span><span class="chip">Incidents and CAPA</span><span class="chip">Environment</span><span class="chip">Register</span><span class="pin">3</span></div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>One-click audit pack for any period, engineer or client (ISO 9001, 27001, 45001 evidence).</span></li>
+    <li><span class="pin">2</span><span>Expiring items show their effect: will block, blocked, plan. Working time breaches come from job timestamps.</span></li>
+    <li><span class="pin">3</span><span>Ten compliance sections as sub-pages, as agreed in the design.</span></li>
+  </ol><div class="review" data-id="D14"></div></div></div>
+</section>
+
+<section class="scr" id="D15" data-title="Rates and margin">
+  <div class="scr-head"><div><div class="eyebrow">D-15 · Rates and costs</div><h2>Rates and margin</h2><p>Cost per job against client price, by cluster, engineer type and month. Visible to finance and admin only.</p></div><span class="who">Finance, admin</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk"><div class="side" data-nav="rates"></div><div class="main"><div class="pad col">
+      <div class="row between"><div class="h">Margin · November</div><div class="row"><span class="chip">Client: all</span><span class="chip">Germany</span><span class="pin">1</span></div></div>
+      <div class="g4"><div class="kpi"><small>Jobs</small><b>412</b></div><div class="kpi"><small>Revenue</small><b>€ 98.4k</b></div><div class="kpi"><small>Cost</small><b>€ 71.2k</b></div><div class="kpi"><small>Margin</small><b style="color:var(--green)">27.6%</b></div></div>
+      <div class="row" style="align-items:stretch">
+        <div class="card" style="flex:1.3"><b>Margin by engineer type</b><span class="pin">2</span>
+          <div class="col" style="margin-top:6px;gap:5px">
+            <div class="row"><span style="width:110px">Permanent</span><div class="prog" style="flex:1"><i style="width:22%"></i></div><b>22%</b></div>
+            <div class="row"><span style="width:110px">Retainer</span><div class="prog" style="flex:1"><i style="width:31%"></i></div><b>31%</b></div>
+            <div class="row"><span style="width:110px">Contractor</span><div class="prog" style="flex:1"><i style="width:29%"></i></div><b>29%</b></div>
+            <div class="row"><span style="width:110px">Agency</span><div class="prog" style="flex:1"><i style="width:18%"></i></div><b>18%</b></div>
+            <div class="row"><span style="width:110px">Ad-hoc</span><div class="prog" style="flex:1"><i style="width:34%"></i></div><b>34%</b></div>
+          </div></div>
+        <div class="card" style="flex:1"><b>Invoices to supplier portal</b><span class="pin">3</span>
+          <table class="tbl"><tr><td>Lena H.</td><td>18 jobs</td><td><span class="chip info">Level 2 approval</span></td></tr><tr><td>Partner GmbH</td><td>44 jobs</td><td><span class="chip ok">Approved</span></td></tr><tr><td>Marta W.</td><td>9 jobs</td><td><span class="chip warn">Awaiting reports</span></td></tr></table></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Client prices never show to recruiters, dispatchers or engineers.</span></li>
+    <li><span class="pin">2</span><span>Rate cards per employment type include uplifts for out of hours, mileage and parts.</span></li>
+    <li><span class="pin">3</span><span>Approved jobs become contractor and agency invoices in the supplier portal's 4-level approval chain.</span></li>
+  </ol><div class="review" data-id="D15"></div></div></div>
+</section>
+
+<!-- ======================= MOBILE ======================= -->
+<div class="group-title"><span class="eyebrow">Part B</span><h3>Engineer app</h3><span class="who">Mobile web app · installs from a link</span></div>
+
+<section class="scr" id="M01" data-title="Today and job offer">
+  <div class="scr-head"><div><div class="eyebrow">M-01 · M-02</div><h2>Today and job offer</h2><p>The home screen shows one next step. Job offers arrive with an accept timer, like ride-hailing.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:31</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row between"><span class="mut">Tue 8 Dec</span><span class="av">LH</span></div>
+      <div class="big">Today</div>
+      <div class="hcard"><div class="sm">Next step <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div><div style="font-size:18px;font-weight:600;margin:3px 0">Leave by 07:40</div><div class="sm">Warehouse Köln → DEMO-KOE-014</div>
+        <div class="steps" style="margin:10px 0"><span class="d" style="background:#fff"></span><span class="d" style="background:#fff"></span><span class="d" style="background:#fff"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span></div>
+        <div class="slide"><span class="k"><i data-lucide="chevron-right"></i></span>Slide to start ready check</div></div>
+      <div class="sec-l">Later today <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div>
+      <div class="card row between"><div><b>Switch swap</b><div class="sub">10:00 · P2 · 4 h SLA</div></div><i data-lucide="chevron-right"></i></div>
+      <div class="card row between"><div><b>Briefing call</b><div class="sub">15:30 · Thursday job, Bonn</div></div><i data-lucide="chevron-right"></i></div>
+      <div class="banner y"><i data-lucide="bell"></i><span>Acknowledge site rules v7 for DEMO-KOE-014</span></div>
+    </div><div class="tabs" data-tabs="today"></div></div></div>
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>06:58</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
+      <div class="sec-l" style="margin-top:6px">New job offer</div>
+      <div class="timer"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
+      <div class="big" style="font-size:18px">Link down · P1</div>
+      <div class="sub">DEMO-KOE-014 · Cologne · 22 min drive</div>
+      <div class="card" style="text-align:left"><div class="check"><i data-lucide="package"></i>Collect C9300 at warehouse Köln</div><div class="check"><i data-lucide="user-round-check"></i>Escort required · booked by desk</div><div class="check"><i data-lucide="hard-hat"></i>Boots, hi-vis</div><div class="check"><i data-lucide="euro"></i>Rate card P1 · uplift applies</div></div>
+      <div class="cta o">Read job pack first <span class="pin" style="width:16px;height:16px;font-size:9px">4</span></div>
+      <div class="g2"><div class="cta o">Decline</div><div class="cta g">Accept</div></div>
+    </div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>One hero card with the next step and its deadline. Progress bar shows the 7 gates.</span></li>
+    <li><span class="pin">2</span><span>Everything else is secondary and smaller.</span></li>
+    <li><span class="pin">3</span><span>Offer timer. When it expires, the offer moves to the next engineer in the waterfall.</span></li>
+    <li><span class="pin">4</span><span>Accept is enabled only after the job pack is opened and acknowledged.</span></li>
+  </ol><div class="review" data-id="M01"></div></div></div>
+</section>
+
+<section class="scr" id="M02" data-title="Job pack and site rules">
+  <div class="scr-head"><div><div class="eyebrow">M-03 · M-04</div><h2>Job pack and site learning</h2><p>Everything needed for this job in one scroll. Site induction and change briefings live in Learn.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:03</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row"><i data-lucide="chevron-left"></i><b>Job pack · #48213</b></div>
+      <div class="banner r"><i data-lucide="octagon-alert"></i><span><b>Site rules</b> · escort only · Corning cabling only · photos need consent <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></span></div>
+      <div class="img" style="height:90px">Site map · route to B1-COM</div>
+      <div class="sec-l">Scope</div><div class="sub">Core switch uplink down. Replace C9300 in rack A3 U22 if faulty; NOC to push config.</div>
+      <div class="sec-l">Steps (MOP) <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div>
+      <div class="check c-mut"><i data-lucide="circle"></i><span style="color:var(--ink)">1. Call NOC on arrival at rack</span></div>
+      <div class="check c-mut"><i data-lucide="circle"></i><span style="color:var(--ink)">2. Photo of rack before (if consent)</span></div>
+      <div class="check c-mut"><i data-lucide="circle"></i><span style="color:var(--ink)">3. Swap switch, keep port labels</span></div>
+      <div class="cta" style="margin-top:auto">I have read this job pack</div>
+    </div></div></div>
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>18:20</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="big">Learn</div>
+      <div class="sec-l">Due before your next job <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
+      <div class="card"><div class="row between"><b>Site induction · DEMO-FRA-002</b><span class="chip warn">12 min</span></div><div class="prog" style="margin-top:6px"><i style="width:40%"></i></div></div>
+      <div class="card"><div class="row between"><b>Rules changed · DEMO-KOE-014 v7</b><span class="chip bad">Required</span></div><div class="sub">Corning cabling only, from 1 Dec</div></div>
+      <div class="sec-l">Briefings</div>
+      <div class="card"><b>New escalation process</b><div class="sub">2 min read · acknowledged ✓</div></div>
+      <div class="sec-l">My training <span class="pin" style="width:16px;height:16px;font-size:9px">4</span></div>
+      <div class="card row between"><span>Working at height</span><span class="chip warn">Renew 21 d</span></div>
+      <div class="card row between"><span>Annual safety instruction</span><span class="chip ok">Done</span></div>
+    </div><div class="tabs" data-tabs="learn"></div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Site rules are always the first thing on the job pack, in red.</span></li>
+    <li><span class="pin">2</span><span>Method of procedure (MOP) steps become the on-site checklist.</span></li>
+    <li><span class="pin">3</span><span>Site inductions and changed rules must be done before dispatch to that site.</span></li>
+    <li><span class="pin">4</span><span>Own training with expiry, so engineers manage their own compliance.</span></li>
+  </ol><div class="review" data-id="M02"></div></div></div>
+</section>
+
+<section class="scr" id="M03" data-title="Ready check and warehouse">
+  <div class="scr-head"><div><div class="eyebrow">M-05 · M-06</div><h2>Ready to go and warehouse pick</h2><p>Before leaving: PPE, toolkit and materials with a kit photo. At the warehouse: GPS check-in and serial scan.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:20</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div>
+      <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Safety boots</span></span><span class="mut">site needs</span></div>
+      <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Hi-vis vest</span></span><span class="mut">site needs</span></div>
+      <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Toolkit (console, tester, crimper)</span></span></div>
+      <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">2× Corning LC-LC 3 m</span></span><span class="mut">materials</span></div>
+      <div class="prow"><span class="check c-warn"><i data-lucide="circle-dashed"></i><span style="color:var(--ink)">C9300 · collect at warehouse</span></span></div>
+      <div class="img" style="height:100px">Kit photo · lay tools out in frame <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
+      <div class="slide" style="background:var(--blue);color:#fff;margin-top:auto"><span class="k" style="background:#fff;color:var(--blue)"><i data-lucide="chevron-right"></i></span>Slide to set off</div>
+    </div></div></div>
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:48</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="banner g"><i data-lucide="map-pin"></i><span>At warehouse Köln · checked in 07:48 <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></span></div>
+      <div class="big" style="font-size:19px">Collect spares</div>
+      <div class="img" style="height:150px">Scan serial label</div>
+      <div class="card row between"><div><b>Cisco C9300-48P</b><div class="sub">SN FOC2391X</div></div><span class="chip ok">Booked to you</span></div>
+      <div class="banner b"><i data-lucide="undo-2"></i><span>Return unused or faulty parts within 2 working days <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></span></div>
+      <div class="cta" style="margin-top:auto">Done · navigate to site</div>
+    </div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Kit photo is part of the gate. Checklist is built from site PPE level, standard toolkit and job materials.</span></li>
+    <li><span class="pin">2</span><span>Warehouse check-in only counts within range of the warehouse.</span></li>
+    <li><span class="pin">3</span><span>The spare is in the engineer's custody until fitted or returned.</span></li>
+  </ol><div class="review" data-id="M03"></div></div></div>
+</section>
+
+<section class="scr" id="M04" data-title="Arrival check-in">
+  <div class="scr-head"><div><div class="eyebrow">M-07</div><h2>Arrival check-in with evidence</h2><p>Three guided photos: site front, PPE and dress, and a quick ready confirmation. Location and time are stamped automatically.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn dark"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:31</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row between"><span class="sub">Check-in 1 of 3</span><span class="chip ok"><i data-lucide="map-pin"></i>38 m</span></div>
+      <div style="font-size:17px;font-weight:600">Photo in front of the site</div>
+      <div class="cam"><div style="border:2px solid #fff;border-radius:6px;width:70%;height:40%;display:flex;align-items:center;justify-content:center;color:#CDD5F0;font-size:11px">Frame the site sign</div><span class="pin" style="position:absolute;top:8px;right:8px">1</span></div>
+      <div class="sub" style="text-align:center;font-size:11px">08:31 · 50.9375, 6.9603 · #48213 · DEMO-KOE-014</div>
+      <div class="shutter"><i></i></div>
+    </div></div></div>
+    <div class="phone"><div class="scrn dark"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:32</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row between"><span class="sub">Check-in 2 of 3</span><span class="sub">Photo stays in the app</span></div>
+      <div style="font-size:17px;font-weight:600">Show your PPE and uniform</div>
+      <div class="cam"><i data-lucide="person-standing" style="width:150px;height:150px;color:#1A2035;stroke-width:1"></i>
+        <div style="position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:5px"><span class="chip ok"><i data-lucide="check"></i>Hi-vis</span><span class="chip ok"><i data-lucide="check"></i>NCONS shirt</span><span class="chip ok"><i data-lucide="check"></i>ID badge</span><span class="chip warn">Boots · show feet</span></div><span class="pin" style="position:absolute;bottom:8px;right:8px">2</span></div>
+      <div class="shutter"><i></i></div>
+    </div></div></div>
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:33</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
+      <div style="margin-top:30px"><i data-lucide="circle-check-big" style="width:64px;height:64px;color:var(--green)"></i></div>
+      <div class="big" style="font-size:20px">Checked in · 27 min before SLA</div>
+      <div class="sub">Site front ✓ · PPE ✓ · uniform ✓</div>
+      <div class="banner r" style="text-align:left"><i data-lucide="octagon-alert"></i><span>Wait for your escort at reception. Do not enter alone.</span></div>
+      <div class="card" style="text-align:left"><b>Photo consent from site contact</b> <span class="pin" style="width:16px;height:16px;font-size:9px">3</span><div class="sub">Ask M. Braun to tap "I agree" for before and after photos</div><div class="g2" style="margin-top:6px"><span class="b">Not allowed</span><span class="b p">I agree · M. Braun</span></div></div>
+      <div class="cta" style="margin-top:auto">Start work steps</div>
+    </div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>In-app camera only, no gallery upload. Each photo is stamped with time, GPS, job and SALCODE, and hash-checked.</span></li>
+    <li><span class="pin">2</span><span>Guide silhouette and auto-detection of hi-vis, uniform and badge. Missing items are asked for again.</span></li>
+    <li><span class="pin">3</span><span>Site contact consent is captured on the engineer's phone before any work photos. No consent means a written description instead.</span></li>
+  </ol><div class="review" data-id="M04"></div></div></div>
+</section>
+
+<section class="scr" id="M05" data-title="Work steps and Need help">
+  <div class="scr-head"><div><div class="eyebrow">M-08 · M-09</div><h2>Work steps and Need help</h2><p>Step-by-step checklist with photos at key steps. A Need help button is always one tap away.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>09:05</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row between"><b>#48213 · on site 34 min</b><span class="chip info">SLA 2h 26m</span></div>
+      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span></span><span></span><span></span></div>
+      <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">1. NOC called · A. Weber</span></div>
+      <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">2. Rack photo before</span></div>
+      <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">3. Old switch removed · SN FOC1988C</span></div>
+      <div class="card" style="border-color:var(--blue)"><b>4. Fit new switch</b><div class="sub">Scan new serial, keep port labels <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div><div class="g2" style="margin-top:6px"><span class="b"><i data-lucide="scan-line"></i>Scan</span><span class="b p">Done</span></div></div>
+      <div class="check c-mut"><i data-lucide="circle"></i><span style="color:var(--ink)">5. NOC confirms config</span></div>
+      <div class="row" style="margin-top:auto;gap:8px"><div class="cta o" style="flex:1"><i data-lucide="phone"></i> NOC</div><div class="cta r" style="flex:1.4">Need help <span class="pin" style="width:16px;height:16px;font-size:9px;background:#fff;color:var(--red)">2</span></div></div>
+    </div></div></div>
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:36</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="grab"></div><div class="big" style="font-size:19px">What's blocking you?</div>
+      <div class="banner r"><i data-lucide="siren"></i><span><b>Safety or injury:</b> call 112 first <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></span></div>
+      <div class="g2">
+        <div class="tile"><i data-lucide="door-closed"></i><b>No access</b></div>
+        <div class="tile"><i data-lucide="network"></i><b>Technical</b></div>
+        <div class="tile"><i data-lucide="package-x"></i><b>Parts</b></div>
+        <div class="tile"><i data-lucide="plug-zap"></i><b>Site not ready</b></div>
+        <div class="tile"><i data-lucide="file-plus"></i><b>Out of scope</b></div>
+        <div class="tile"><i data-lucide="clock-alert"></i><b>Running over</b></div>
+      </div>
+      <div class="card row"><i data-lucide="mic" style="color:var(--blue)"></i><span class="sub">Hold to explain by voice</span></div>
+      <div class="sub" style="text-align:center;font-size:11px">Goes to dispatcher now · PM in 5 min if no answer <span class="pin" style="width:16px;height:16px;font-size:9px">4</span></div>
+    </div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>MOP steps with scan and photo where needed. Serial scan fills the work report.</span></li>
+    <li><span class="pin">2</span><span>Need help is always visible during an active job.</span></li>
+    <li><span class="pin">3</span><span>Safety always shows the emergency number first.</span></li>
+    <li><span class="pin">4</span><span>Routing and timer shown, so the engineer knows who is coming and when.</span></li>
+  </ol><div class="review" data-id="M05"></div></div></div>
+</section>
+
+<section class="scr" id="M06" data-title="Work report and sign-off">
+  <div class="scr-head"><div><div class="eyebrow">M-10 · M-11</div><h2>Work report and site sign-off</h2><p>The report is mostly pre-filled. The engineer adds what was found and done, then the site contact signs on the same phone.</p></div><span class="who">Engineer, site contact</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>10:12</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row between"><b>Work report</b><span class="chip info">72% pre-filled</span></div>
+      <div class="sec-l">Auto <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
+      <div class="sub">Timeline · gates · photos · serials · SLA met</div>
+      <div class="sec-l">What did you find and do?</div>
+      <div class="card" style="min-height:70px"><span class="sub">Uplink switch failed POST. Replaced with FOC2391X, NOC pushed config, uplinks up…</span></div>
+      <div class="row"><span class="b"><i data-lucide="mic"></i>Dictate</span><span class="b"><i data-lucide="sparkles"></i>Improve wording</span><span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div>
+      <div class="sec-l">Root cause</div><div class="card row between"><span>Hardware failure</span><i data-lucide="chevron-down"></i></div>
+      <div class="sec-l">Tests</div><div class="row" style="flex-wrap:wrap;gap:4px"><span class="chip ok">Link up</span><span class="chip ok">Ping</span><span class="chip ok">NOC sees device</span></div>
+      <div class="check c-ok"><i data-lucide="square-check"></i><span style="color:var(--ink);font-size:11px">No site data shared via personal messaging or email</span></div>
+      <div class="cta" style="margin-top:auto">Hand to site contact</div>
+    </div></div></div>
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>10:15</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="sec-l">For the site contact <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
+      <div class="big" style="font-size:19px">Confirm the work</div>
+      <div class="card"><b>Switch replaced, uplinks restored</b><div class="sub">Lena H. · on site 08:31–10:14</div></div>
+      <div class="sec-l">How was the engineer?</div><div class="stars">★★★★★</div>
+      <div class="sec-l">Approved tools only?</div><div class="g2"><span class="b p">Yes</span><span class="b">No</span></div>
+      <div class="sig">Sign here · M. Braun</div>
+      <div class="cta g" style="margin-top:auto">Confirm and sign</div>
+    </div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>About 70% is filled from gates, scans and photos. Engineers write only the narrative.</span></li>
+    <li><span class="pin">2</span><span>Dictate and Improve wording help engineers writing in a second language. The engineer always checks the result.</span></li>
+    <li><span class="pin">3</span><span>Site contact rates, confirms approved tools only, and signs. A "No" raises a Quality incident automatically.</span></li>
+  </ol><div class="review" data-id="M06"></div></div></div>
+</section>
+
+<section class="scr" id="M07" data-title="Me: score and earnings">
+  <div class="scr-head"><div><div class="eyebrow">M-12</div><h2>Me: score, documents and earnings</h2><p>Engineers see their own tier, what is recorded about them, expiring documents, and (for contractors) earnings.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>19:02</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="row"><span class="av" style="width:40px;height:40px">LH</span><div><b>Lena Hoffmann</b><div class="sub">Gold · C12 · contractor</div></div></div>
+      <div class="g2"><div class="kpi"><small>On time</small><b>97%</b></div><div class="kpi"><small>Rating</small><b>4.8</b></div></div>
+      <div class="sub">Keep 95%+ on time for 30 days to stay Gold <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
+      <div class="sec-l">Documents</div>
+      <div class="prow"><span>Liability insurance</span><span class="chip ok">to Mar 2027</span></div>
+      <div class="prow"><span>Criminal record certificate</span><span class="chip warn">Renew in 40 d</span></div>
+      <div class="sec-l">Earnings · December <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div>
+      <div class="g2"><div class="kpi"><small>Pending sign-off</small><b>€ 360</b></div><div class="kpi"><small>Approved</small><b>€ 2,640</b></div><div class="kpi"><small>Invoiced · level 2</small><b>€ 1,920</b></div><div class="kpi"><small>Paid</small><b>€ 4,110</b></div></div>
+      <div class="b" style="justify-content:center"><i data-lucide="receipt"></i>Add expense (parking, tolls)</div>
+      <div class="sub" style="font-size:10.5px;margin-top:auto">What we record: location during jobs only, job photos, timestamps. <a href="#">See my data</a> <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
+    </div><div class="tabs" data-tabs="me"></div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Tier is explained with the next target, not only a badge.</span></li>
+    <li><span class="pin">2</span><span>Contractors see approved jobs and invoice approval status from the supplier portal.</span></li>
+    <li><span class="pin">3</span><span>Transparency about recorded data supports trust, GDPR and works council approval.</span></li>
+  </ol><div class="review" data-id="M07"></div></div></div>
+</section>
+
+<section class="scr" id="M08" data-title="Activity feed and notifications">
+  <div class="scr-head"><div><div class="eyebrow">M-13 · M-14</div><h2>Activity feed and notifications</h2><p>Every job event lands in one live feed. Notifications say exactly what happened and what to do, like a banking app.</p></div><span class="who">Engineer</span></div>
+  <div class="scr-body"><div class="stage"><div class="phones">
+    <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>18:05</span><i></i><span>●●●</span></div><div class="pb">
+      <div class="big">Activity</div>
+      <div class="sec-l">Today <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
+      <div class="prow"><span class="row"><span class="av" style="background:#E3F4EA;color:#04622F"><i data-lucide="check" style="width:12px;height:12px"></i></span><span><b>Report approved</b><div class="sub">#48213 · DEMO-KOE-014</div></span></span><b style="color:var(--green)">+ € 240</b></div>
+      <div class="prow"><span class="row"><span class="av"><i data-lucide="pen-line" style="width:12px;height:12px"></i></span><span><b>Site sign-off</b><div class="sub">M. Braun · ★ 5</div></span></span><span class="mut">10:15</span></div>
+      <div class="prow"><span class="row"><span class="av"><i data-lucide="package" style="width:12px;height:12px"></i></span><span><b>Spare booked to you</b><div class="sub">C9300 · SN FOC2391X</div></span></span><span class="mut">07:48</span></div>
+      <div class="sec-l">Needs you <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div>
+      <div class="prow"><span class="row"><span class="av" style="background:#F9E1E1;color:#8E1214"><i data-lucide="undo-2" style="width:12px;height:12px"></i></span><span><b>Return faulty part</b><div class="sub">RMA FOC1988C · by Thu</div></span></span><span class="b">Plan</span></div>
+    </div><div class="tabs" data-tabs="today"></div></div></div>
+    <div class="phone"><div class="scrn dark"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:30</span><i></i><span>●●●</span></div><div class="pb">
+      <div style="text-align:center;margin:18px 0 8px"><div style="font-size:44px;font-weight:300;letter-spacing:-.02em">07:30</div><div class="sub">Tuesday 8 December</div></div>
+      <div style="background:#1A2035;border-radius:12px;padding:10px"><div class="row between"><span class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · now</span></div><b>Leave in 10 minutes</b><div class="sub">Collect C9300 at warehouse Köln first. Site DEMO-KOE-014, escort booked 08:30.</div></div>
+      <div style="background:#1A2035;border-radius:12px;padding:10px"><div class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · 18:02</div><b>€ 240 approved</b><div class="sub">Job #48213 work report approved. Added to your December invoice.</div><span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
+      <div style="background:#1A2035;border-radius:12px;padding:10px"><div class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · yesterday</div><b>Insurance expires in 30 days</b><div class="sub">Upload your new certificate to keep getting jobs.</div></div>
+    </div></div></div>
+  </div></div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Chronological feed of every job event (Monzo pattern). Money events show the amount, coloured green.</span></li>
+    <li><span class="pin">2</span><span>Open actions stay pinned at the bottom of the feed until done, never hidden.</span></li>
+    <li><span class="pin">3</span><span>Each notification states what happened, where, and the next step. No vague "You have an update".</span></li>
+  </ol><div class="review" data-id="M08"></div></div></div>
+</section>
+
+<!-- ======================= CLIENT ======================= -->
+<div class="group-title"><span class="eyebrow">Part C</span><h3>Client portal</h3><span class="who">Client IT and service managers</span></div>
+
+<section class="scr" id="C01" data-title="Client live jobs and SLA">
+  <div class="scr-head"><div><div class="eyebrow">C-01</div><h2>Live jobs and monthly SLA summary</h2><p>Clients see their own tickets live, the evidence pack after close, and a monthly summary.</p></div><span class="who">Client</span></div>
+  <div class="scr-body"><div class="stage">
+    <div class="desk" style="grid-template-columns:1fr"><div class="main">
+      <div class="top" style="background:var(--black);color:#fff;border:0"><img src="../ncons-logo.png" alt="" style="width:20px;height:20px"><b style="letter-spacing:.08em">NCONS</b><span style="color:var(--mist)">· Client portal · Demo client</span><span style="margin-left:auto" class="av">AM</span></div>
+      <div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div>
+      <div class="pad row" style="align-items:flex-start;gap:12px">
+        <div class="col" style="flex:1"><div class="row between"><b>Live now</b><span class="pin">1</span></div>
+          <div class="card"><div class="row between"><b>#48213 · Link down</b><span class="chip info">On site</span></div><div class="row" style="margin-top:6px"><span class="av">LH</span><div><b>Lena H.</b> · Gold · ★ 4.8<div class="sub">Arrived 08:31 · 27 min inside SLA</div></div></div><div class="steps" style="margin-top:8px"><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span></span></div></div>
+          <div class="card"><div class="row between"><b>#48219 · AP offline</b><span class="chip">En route · ETA 11:05</span></div><div class="map" style="height:70px;margin-top:6px"><span class="mk" style="left:30%;top:40%;background:var(--blue)"></span><span class="mk" style="left:70%;top:50%;background:var(--red)"></span></div></div>
+          <div class="card"><div class="row between"><b>#48207 · AP offline</b><span class="chip ok">Closed</span></div><div class="row" style="margin-top:4px"><span class="b"><i data-lucide="file-text"></i>Work report PDF</span><span class="b">Evidence pack</span><span class="pin">2</span></div></div>
+        </div>
+        <div class="col" style="flex:1"><div class="row between"><b>November summary</b><span class="pin">3</span></div>
+          <div class="g2"><div class="kpi"><small>SLA met</small><b>97.8%</b> <span class="chip ok">▲ 1.2</span></div><div class="kpi"><small>First-time fix</small><b>88%</b> <span class="chip ok">▲ 3</span></div><div class="kpi"><small>Avg response</small><b>2h 41m</b></div><div class="kpi"><small>Jobs</small><b>186</b></div></div>
+          <div class="card"><b>Top issues by site</b><div class="sub">DEMO-KOE-014 · 3 access delays (escort booking). Suggested fix: standing escort for P1.</div></div>
+          <div class="row"><span class="b">Download PDF</span><span class="b">Export Excel</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+  <div class="notes"><ol>
+    <li><span class="pin">1</span><span>Live status like ride-hailing: engineer, tier, rating, arrival time and gate progress.</span></li>
+    <li><span class="pin">2</span><span>Closed jobs carry the branded work report and evidence pack.</span></li>
+    <li><span class="pin">3</span><span>Monthly summary with trends and plain-language findings that also point to client-side fixes.</span></li>
+  </ol><div class="review" data-id="C01"></div></div></div>
+</section>
+
+</main>
+</div>
+
+<footer><div class="bar4"><span></span><span></span><span></span><span></span></div><div class="in"><span>NCONS FieldOps · UX wireframes v0.1 · demo data only · N Consulting Ltd and our regional entities</span><span>Build it. Support it. Scale it. — <em>Powered by intelligence.</em></span></div></footer>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  const NAV=[
+    ['','Overview'],['overview','Needs you','inbox'],
+    ['','Talent'],['sourcing','Sourcing','user-search'],['onboarding','Onboarding','clipboard-check'],['engineers','Engineers','id-card'],['offboarding','Offboarding','log-out'],
+    ['','Operations'],['scheduling','Scheduling','calendar-days'],['dispatch','Dispatch','send'],['escalations','Escalations','siren'],['sites','Sites','map-pin'],['warehouse','Warehouse','warehouse'],
+    ['','Control'],['quality','Quality','badge-check'],['compliance','Compliance','shield-check'],['clients','Clients and SLAs','building-2'],['rates','Rates and costs','euro'],['reports','Reports','chart-column'],
+    ['','More'],['library','Library','book-open'],['users','Users and roles','users']
+  ];
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    const on=el.dataset.nav;
+    let h='<div class="lg"><img src="../ncons-logo.png" alt="">NCONS <small>FieldOps</small></div><div class="bar4"><span></span><span></span><span></span><span></span></div>';
+    NAV.forEach(([k,l,ic])=>{ if(!k){h+='<div class="sec">'+l+'</div>';return;} h+='<div class="it'+(k===on?' on':'')+'"><i data-lucide="'+ic+'"></i>'+l+'</div>'; });
+    el.innerHTML=h;
+  });
+  const TABS=[['today','Today','sun'],['sites','Sites','map-pin'],['learn','Learn','graduation-cap'],['me','Me','user']];
+  document.querySelectorAll('[data-tabs]').forEach(el=>{
+    el.innerHTML=TABS.map(([k,l,ic])=>'<div class="'+(k===el.dataset.tabs?'on':'')+'"><i data-lucide="'+ic+'"></i>'+l+'</div>').join('');
+  });
+  if(window.lucide) lucide.createIcons({attrs:{'stroke-width':1.5}});
+
+  // ---- review state ----
+  const KEY='ncons.fieldops.wireframe.review.v1';
+  let st={}; try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  const screens=[...document.querySelectorAll('section.scr')];
+  const toc=document.getElementById('toc');
+  function buildToc(){
+    let h='',grp='';
+    screens.forEach(s=>{
+      const g=s.previousElementSibling&&s.previousElementSibling.classList.contains('group-title')?s.previousElementSibling.querySelector('h3').textContent:null;
+      if(g){h+='<h4>'+g+'</h4>';}
+      const v=(st[s.id]||{}).v;
+      h+='<a href="#'+s.id+'"><span>'+s.id.replace(/(\D)(\d)/,'$1-$2')+' · '+s.dataset.title+'</span><span class="st '+(v||'')+'"></span></a>';
+    });
+    toc.innerHTML=h;
+    const n=screens.length,ok=screens.filter(s=>(st[s.id]||{}).v==='ok').length,chg=screens.filter(s=>(st[s.id]||{}).v==='chg').length;
+    document.getElementById('tOk').textContent=ok;document.getElementById('tChg').textContent=chg;document.getElementById('tOpen').textContent=n-ok-chg;
+  }
+  document.querySelectorAll('.review').forEach(r=>{
+    const id=r.dataset.id;const cur=st[id]||{};
+    r.innerHTML='<div class="eyebrow">Your review</div><div class="seg"><button type="button" data-v="ok">Approve</button><button type="button" data-v="chg">Needs change</button></div><textarea placeholder="What should change on this screen?" aria-label="Notes for '+id+'"></textarea>';
+    const ta=r.querySelector('textarea');ta.value=cur.n||'';
+    const paint=()=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(st[id]||{}).v===b.dataset.v));
+    paint();
+    r.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[id]=st[id]||{};st[id].v=st[id].v===b.dataset.v?'':b.dataset.v;save();paint();buildToc();});
+    ta.oninput=()=>{st[id]=st[id]||{};st[id].n=ta.value;save();};
+  });
+  buildToc();
+  document.getElementById('copyReview').onclick=async()=>{
+    const lines=['NCONS FieldOps wireframe review v0.1',''];
+    screens.forEach(s=>{const c=st[s.id]||{};const v=c.v==='ok'?'APPROVED':c.v==='chg'?'NEEDS CHANGE':'not reviewed';lines.push(s.id+' '+s.dataset.title+': '+v+(c.n?' — '+c.n.trim():''));});
+    const txt=lines.join('\n');
+    try{await navigator.clipboard.writeText(txt);alert('Review copied. Paste it into the chat.');}
+    catch(e){const w=window.open('','_blank');if(w){w.document.body.innerText=txt;}}
+  };
+  document.getElementById('resetReview').onclick=()=>{if(confirm('Clear all review marks and notes?')){st={};save();location.reload();}};
+})();
+</script>
+</body>
+</html>
