@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NCONS FieldOps · UX wireframes for review</title>
+<title>NCONS Crew · UX wireframes for review</title>
 <link rel="icon" href="../ncons-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,7 +209,7 @@ footer em{color:var(--navy)}
   <div class="hero-in">
     <div>
       <div class="brand"><img src="../ncons-logo.png" alt="NCONS logo"><span class="wordmark">NCONS</span></div>
-      <div class="eyebrow">FieldOps · UX wireframes · v0.1 for review</div>
+      <div class="eyebrow">Crew · UX wireframes · v0.1 for review</div>
       <h1>One app for the whole engineer journey</h1>
       <p>Source, onboard, dispatch, evidence, report, improve. 24 review sections and 33 screens across the operations desk, the engineer app and the client portal. Mark each screen <b>Approve</b> or <b>Needs change</b>, add notes, then copy your review back.</p>
     </div>
@@ -994,7 +994,7 @@ footer em{color:var(--navy)}
 </main>
 </div>
 
-<footer><div class="bar4"><span></span><span></span><span></span><span></span></div><div class="in"><span>NCONS FieldOps · UX wireframes v0.1 · demo data only · N Consulting Ltd and our regional entities</span><span>Build it. Support it. Scale it. — <em>Powered by intelligence.</em></span></div></footer>
+<footer><div class="bar4"><span></span><span></span><span></span><span></span></div><div class="in"><span>NCONS Crew · UX wireframes v0.1 · demo data only · N Consulting Ltd and our regional entities</span><span>Build it. Support it. Scale it. — <em>Powered by intelligence.</em></span></div></footer>
 
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script>
@@ -1008,7 +1008,7 @@ footer em{color:var(--navy)}
   ];
   document.querySelectorAll('[data-nav]').forEach(el=>{
     const on=el.dataset.nav;
-    let h='<div class="lg"><img src="../ncons-logo.png" alt="">NCONS <small>FieldOps</small></div><div class="bar4"><span></span><span></span><span></span><span></span></div>';
+    let h='<div class="lg"><img src="../ncons-logo.png" alt="">NCONS <small>Crew</small></div><div class="bar4"><span></span><span></span><span></span><span></span></div>';
     NAV.forEach(([k,l,ic])=>{ if(!k){h+='<div class="sec">'+l+'</div>';return;} h+='<div class="it'+(k===on?' on':'')+'"><i data-lucide="'+ic+'"></i>'+l+'</div>'; });
     el.innerHTML=h;
   });
@@ -1047,7 +1047,7 @@ footer em{color:var(--navy)}
   });
   buildToc();
   document.getElementById('copyReview').onclick=async()=>{
-    const lines=['NCONS FieldOps wireframe review v0.1',''];
+    const lines=['NCONS Crew wireframe review v0.1',''];
     screens.forEach(s=>{const c=st[s.id]||{};const v=c.v==='ok'?'APPROVED':c.v==='chg'?'NEEDS CHANGE':'not reviewed';lines.push(s.id+' '+s.dataset.title+': '+v+(c.n?' — '+c.n.trim():''));});
     const txt=lines.join('\n');
     try{await navigator.clipboard.writeText(txt);alert('Review copied. Paste it into the chat.');}

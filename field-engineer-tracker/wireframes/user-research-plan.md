@@ -1,4 +1,4 @@
-# NCONS FieldOps — user research plan
+# NCONS Crew — user research plan
 
 Version 0.1 · December 2026 · companion to `wireframes/index.html` (UX wireframes v0.1)
 
