@@ -215,6 +215,18 @@ export default async (req: Request, context: Context) => {
 
   if (PUBLIC_PATHS.has(path)) return context.next();
 
+  // On live-data hosts (staging), NCONS Crew has its own sign-in (Supabase + row level security),
+  // so /crew/ and the two fictional assets it loads skip this site login. Everything else, including
+  // the client cluster data and the old tracker, stays behind it. Production is not in CREW_LIVE_HOSTS.
+  const liveHosts = (Netlify.env.get("CREW_LIVE_HOSTS") || "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (liveHosts.includes(url.host.toLowerCase()) &&
+      (path === "/crew" || path.startsWith("/crew/") || path === "/clusters-demo.json" || path === "/ncons-logo.png")) {
+    const res = await context.next();
+    const out = new Response(res.body, res);
+    out.headers.set("cache-control", "no-store");
+    return out;
+  }
+
   const who = await sessionAccount(readCookie(req, COOKIE), list);
   if (who) {
     if (who.role !== "admin" && ADMIN_ONLY_PATHS.has(path)) {

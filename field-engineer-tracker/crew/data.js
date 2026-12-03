@@ -105,10 +105,12 @@ window.CrewData = (function () {
       await afterPassword();
     });
   }
+  let mfaOff = false;
   async function afterPassword() {
     // staging can switch two-factor off (crew.settings require_mfa); production keeps it on
     const { data: need } = await sb.rpc('mfa_required');
-    if (need === false) return enter();
+    mfaOff = need === false;
+    if (mfaOff) return enter();
     const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (a.currentLevel === 'aal2') return enter();
     const { data: fl } = await sb.auth.mfa.listFactors();
@@ -262,6 +264,7 @@ window.CrewData = (function () {
     onChange: f => listeners.push(f),
     onError: f => { notifyFn = f; },
     can, canSee, signOut,
-    me: () => me
+    me: () => me,
+    mfaOff: () => mfaOff
   };
 })();

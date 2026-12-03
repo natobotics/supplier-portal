@@ -361,7 +361,7 @@ if(GV&&S.people&&!S.gov){ S.gov=GV.seed(); save(); }
 save();
 if(/[?&]seedfor=app\b/.test(location.search)) location.replace('app/');
 if(LIVE){ const u=CrewData.me(), ini=u.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
-  $('demoBar').innerHTML='<i data-lucide="database" style="width:16px;height:16px"></i><span><b>Staging</b> · live data from the Crew database. Signed in as '+esc(u.name)+' ('+esc(u.role)+') with two-factor.</span>';
+  $('demoBar').innerHTML='<i data-lucide="database" style="width:16px;height:16px"></i><span><b>Staging</b> · live data from the Crew database. Signed in as '+esc(u.name)+' ('+esc(u.role)+')'+(CrewData.mfaOff&&CrewData.mfaOff()?', two-factor off on staging':' with two-factor')+'.</span>';
   document.querySelectorAll('#meBtn .av,#mePop .av').forEach(a=>a.textContent=ini); const pb=document.querySelector('#mePop .row b'), ps=document.querySelector('#mePop .row .sub'); if(pb) pb.textContent=u.name; if(ps) ps.textContent=u.role+' · '+u.email; const hd=document.querySelector('#mePop .hd'); if(hd) hd.textContent='Signed in to NCONS Crew';
   const so=document.querySelector('#mePop a[href="/logout"]'); if(so) so.onclick=e=>{ e.preventDefault(); CrewData.signOut(); }; }
 /* live sync with the engineer app (and other desk tabs) */
