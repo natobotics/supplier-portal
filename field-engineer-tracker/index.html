@@ -53,6 +53,11 @@
   .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .hbtn { height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #E2E5F2; font: 500 13px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   .hbtn:hover { background: rgba(255,255,255,.1); text-decoration: none; }
+  .syncpill { height: 34px; padding: 0 4px; display: inline-flex; align-items: center; gap: 8px; color: #B7BEDA; font: 500 13px var(--font); white-space: nowrap; }
+  .syncpill .dot { width: 8px; height: 8px; border-radius: 50%; background: #8892B0; flex: none; }
+  .syncpill[data-s="ok"] .dot { background: #2FBF71; }
+  .syncpill[data-s="saving"] .dot, .syncpill[data-s="loading"] .dot { background: var(--yellow); }
+  .syncpill[data-s="offline"] .dot, .syncpill[data-s="local"] .dot { background: #E5484D; }
   .hero h1 { margin: 10px 0 6px; font-size: 36px; line-height: 1.15; letter-spacing: -.015em; font-weight: 600; }
   .hero p { margin: 0; color: #C9CEE3; max-width: 60ch; }
   .hero .eyebrow { color: #B7BEDA; }
@@ -343,6 +348,7 @@
         <span class="app">Field Engineer Network</span>
       </div>
       <div class="actions">
+        <span class="syncpill" id="syncState" role="status" hidden><span class="dot"></span><span id="syncTxt"></span></span>
         <button class="hbtn" id="exportCsv" title="Export the current view as CSV">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span class="txt">Export CSV</span></button>
         <button class="hbtn" id="exportJson" title="Download a full backup">
@@ -522,12 +528,133 @@ let data = ls.get(STORE, null) ?? (MODE === 'demo' ? demoSeed() : []);
 if (MODE === 'demo') ls.set(STORE, data);
 let settings = ls.get(SETTINGS, { sender: MODE === 'demo' ? 'Alex Demo' : 'Kiruban', company: 'NCONS' });
 if (settings.company === 'N Consulting') { settings.company = 'NCONS'; ls.set(SETTINGS, settings); }
+
+// --- shared list -------------------------------------------------------------------------------
+// With the real (admin) login the engineer list lives in the team database, reached through
+// /api/engineers, so everyone who signs in sees the same list. This browser keeps a copy so the
+// page opens straight away, and edits made while offline are sent when the connection is back.
+// The demo login never talks to the database.
+const SHARED = MODE === 'admin';
+const SYNC = 'ncons.fieldEngineers.sync';
+const sync = (() => {
+  const saved = ls.get(SYNC, {}) || {};
+  return {
+    known: new Set(saved.known || []),   // ids this browser has seen in the database
+    dirty: new Set(saved.dirty || []),   // ids changed here and not yet saved to the database
+    remove: new Set(saved.remove || []), // ids deleted here and not yet removed from the database
+    base: new Map(data.map(c => [c.id, JSON.stringify(c)])), // last state compared against
+    ready: false, busy: false, timer: 0, state: ''
+  };
+})();
+const syncPending = () => sync.dirty.size > 0 || sync.remove.size > 0;
+const persistSync = () => ls.set(SYNC, { known: [...sync.known], dirty: [...sync.dirty], remove: [...sync.remove] });
+const SYNC_TEXT = {
+  loading: ['Loading shared list', 'Fetching the team list from the database.'],
+  saving: ['Saving', 'Sending your changes to the team database.'],
+  ok: ['Shared list · saved', 'Everyone who signs in sees this list. All changes are saved.'],
+  offline: ['Offline · changes kept here', 'The team database cannot be reached. Changes are kept in this browser and sent when the connection is back.'],
+  local: ['This browser only', 'Shared storage is not switched on for this site, so the list is kept in this browser only.']
+};
+function setSync(state) {
+  if (!SHARED || sync.state === state) return;
+  sync.state = state;
+  const el = document.getElementById('syncState'); if (!el) return;
+  el.hidden = false; el.dataset.s = state; el.title = SYNC_TEXT[state][1];
+  document.getElementById('syncTxt').textContent = SYNC_TEXT[state][0];
+}
+// Work out what changed since the last look, so only those records are sent.
+function trackChanges() {
+  const now = new Map(data.map(c => [c.id, JSON.stringify(c)]));
+  for (const [id, j] of now) if (sync.base.get(id) !== j) { sync.dirty.add(id); sync.remove.delete(id); }
+  for (const id of sync.base.keys()) if (!now.has(id)) { sync.dirty.delete(id); if (sync.known.has(id)) sync.remove.add(id); }
+  sync.base = now; persistSync();
+}
+async function syncApi(method, body) {
+  const r = await fetch('/api/engineers', {
+    method, cache: 'no-store', credentials: 'same-origin',
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 401) { location.href = '/login'; throw new Error('signed out'); }
+  if (r.status === 503) { const e = new Error('not configured'); e.local = true; throw e; }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const out = await r.json();
+  if (!Array.isArray(out.engineers)) throw new Error('bad reply');
+  return out.engineers;
+}
+// Merge the database list into this browser's copy. The database wins, except for records changed
+// here that have not been saved yet. Records are updated in place so an open drawer keeps working.
+function applyServer(list) {
+  const before = JSON.stringify(data);
+  const server = new Map(list.filter(r => r && r.id).map(r => [r.id, { checks: {}, skills: [], ...r }]));
+  const serverSlugs = new Map([...server.values()].filter(r => r.slug).map(r => [r.slug, r.id]));
+  const out = [], seen = new Set();
+  for (const c of data) {
+    if (server.has(c.id)) {
+      const id = c.id;
+      if (!sync.dirty.has(id)) { const row = server.get(id); for (const k of Object.keys(c)) delete c[k]; Object.assign(c, row); }
+      out.push(c); seen.add(id);
+    } else if (sync.dirty.has(c.id) || !sync.known.has(c.id)) {
+      // Not in the database yet: added here, or this browser's list from before sharing was switched on.
+      // Skip it if a colleague has already added the same LinkedIn profile.
+      if (c.slug && serverSlugs.has(c.slug)) { sync.dirty.delete(c.id); continue; }
+      sync.dirty.add(c.id); out.push(c); seen.add(c.id);
+    }
+    // else: it was in the database before and is gone now, so a colleague deleted it.
+  }
+  for (const [id, r] of server) if (!seen.has(id) && !sync.remove.has(id)) out.push(r);
+  out.sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)); // newest first, the same for everyone
+  data = out;
+  sync.known = new Set(server.keys());
+  sync.base = new Map(data.map(c => [c.id, JSON.stringify(c)]));
+  persistSync();
+  if (JSON.stringify(data) !== before) { ls.set(STORE, data); render(); }
+}
+function scheduleFlush(ms) { clearTimeout(sync.timer); sync.timer = setTimeout(flushSync, ms); }
+async function pullSync() {
+  if (!SHARED || sync.busy) return;
+  sync.busy = true;
+  if (!sync.ready) setSync('loading');
+  try {
+    applyServer(await syncApi('GET'));
+    sync.ready = true; setSync(syncPending() ? 'saving' : 'ok');
+  } catch (e) { setSync(e.local ? 'local' : 'offline'); }
+  sync.busy = false;
+  if (!sync.ready) scheduleFlush(sync.state === 'local' ? 120000 : 15000);
+  else if (syncPending()) scheduleFlush(200);
+}
+async function flushSync() {
+  if (!SHARED) return;
+  if (sync.busy) return scheduleFlush(400);
+  if (!sync.ready) return pullSync();
+  if (!syncPending()) return setSync('ok');
+  sync.busy = true; setSync('saving');
+  const ids = [...sync.dirty], gone = [...sync.remove];
+  const sent = new Map(ids.map(id => [id, sync.base.get(id)]));
+  const rows = ids.map(id => data.find(c => c.id === id)).filter(Boolean);
+  try {
+    const list = await syncApi('POST', { upsert: rows, remove: gone });
+    for (const id of ids) if (sync.base.get(id) === sent.get(id)) sync.dirty.delete(id); // unless edited again meanwhile
+    gone.forEach(id => sync.remove.delete(id));
+    applyServer(list);
+    setSync(syncPending() ? 'saving' : 'ok');
+  } catch (e) { setSync(e.local ? 'local' : 'offline'); }
+  sync.busy = false;
+  if (syncPending()) scheduleFlush(sync.state === 'offline' ? 15000 : sync.state === 'local' ? 120000 : 300);
+}
+if (SHARED) {
+  // Pick up colleagues' changes: when the tab is looked at again, and every 45 seconds while it is open.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !syncPending()) pullSync(); });
+  setInterval(() => { if (!document.hidden && !sync.busy && !syncPending()) pullSync(); }, 45000);
+  window.addEventListener('online', () => scheduleFlush(200));
+}
+
 let filterStatus = '';
 let activeTab = 'profile';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toISOString().slice(0, 10);
-const save = () => { ls.set(STORE, data); render(); };
+const save = () => { ls.set(STORE, data); if (SHARED) { trackChanges(); scheduleFlush(500); } render(); };
 const stKey = s => 'st-' + s.split(' ')[0];
 const isDue = c => c.followUp && c.followUp <= today() && !['Onboarded', 'Declined'].includes(c.status);
 const initials = n => (n || '?').split(' ').filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
@@ -1188,6 +1315,7 @@ if (MODE === 'demo') {
 }
 
 render();
+if (SHARED) pullSync();
 try { const v = sessionStorage.getItem('ncons.view'); if (v && v !== 'engineers') showView(v); } catch {}
 window.addEventListener('load', loadClusters);
 </script>

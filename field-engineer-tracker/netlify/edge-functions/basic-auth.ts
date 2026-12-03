@@ -2,12 +2,14 @@
 // Credentials come from Netlify environment variables, never from source:
 //   TRACKER_USER / TRACKER_PASS  – the real ("admin") account: live data, real cluster file
 //   DEMO_USER    / DEMO_PASS     – optional demo account: sample data only
+// The admin account's engineer list is shared through /api/engineers (see ../edge-lib/tracker-store.ts).
 // Usernames are email addresses (case-insensitive); passwords are secrets (production context).
 // Sessions are HMAC-signed per account with a key derived from that account's credentials,
 // so changing a password signs that account out. Without the admin pair the site fails closed (503).
 // The signed-in role is stamped on the page as <html data-mode="admin|demo">, and the demo role
 // is refused the real client cluster file.
 import type { Config, Context } from "@netlify/edge-functions";
+import { trackerApi } from "../edge-lib/tracker-store.ts";
 
 const COOKIE = "fe_session";
 const SESSION_DAYS = 7;
@@ -229,6 +231,15 @@ export default async (req: Request, context: Context) => {
 
   const who = await sessionAccount(readCookie(req, COOKIE), list);
   if (who) {
+    // Shared engineer list (the tracker's database). Admin account only; the demo keeps sample data.
+    if (path === "/api/engineers") {
+      if (who.role !== "admin") {
+        return new Response(JSON.stringify({ error: "Not available in the demo." }), {
+          status: 403, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+      return trackerApi(req);
+    }
     if (who.role !== "admin" && ADMIN_ONLY_PATHS.has(path)) {
       return new Response("Not available in the demo.", { status: 403, headers: { "cache-control": "no-store" } });
     }
@@ -250,6 +261,13 @@ export default async (req: Request, context: Context) => {
     const res = new Response(upstream.body, upstream);
     res.headers.set("cache-control", "no-store");
     return res;
+  }
+
+  // API calls get a plain 401 so the page can send the user to sign in, instead of following a redirect.
+  if (path.startsWith("/api/")) {
+    return new Response(JSON.stringify({ error: "Sign in again." }), {
+      status: 401, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
   }
 
   return new Response(null, { status: 303, headers: { location: "/login" } });
