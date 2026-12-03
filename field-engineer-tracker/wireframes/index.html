@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#5E68AA;--sky:#5E68AA;--sky100:#E8EAF6;--sky50:#F0F2FF;--ash:#CDD2D9;--ash2:#E6E9ED;--nconsblue:#5E68AA;--yellow:#C7BC30;--red:#C61A1C;--green:#059948;
+  --blue:#5E68AA;--sky:#5E68AA;--sky100:#E8EAF6;--sky50:#F0F2FF;--ash:#2F3A56;--ash2:#2F3A56;--slate:#2F3A56;--slatetext:#C9D0E3;--nconsblue:#5E68AA;--yellow:#C7BC30;--red:#C61A1C;--green:#059948;
   --black:#060912;--navy:#1A2035;--grey:#8892B0;--mist:#CDD5F0;--soft:#F0F2FF;--white:#FFFFFF;
   --ink:#1A2035;--ink2:#484D5D;--caution:#6B650F;--line:#E1E5F2;--wf:#E8EBF5;--wf2:#D9DEEE;
   --font:'Bai Jamjuree','Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
@@ -23,14 +23,14 @@ a{color:var(--blue)}
 .bar4{display:flex;height:5px}.bar4 span{flex:1}.bar4 span:nth-child(1){background:var(--nconsblue)}.bar4 span:nth-child(2){background:var(--yellow)}.bar4 span:nth-child(3){background:var(--red)}.bar4 span:nth-child(4){background:var(--green)}
 .eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
 /* hero */
-.hero{background:var(--ash);color:var(--ink)}
+.hero{background:var(--slate);color:#fff}
 .hero-in{max-width:1320px;margin:0 auto;padding:40px 32px 44px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
 .brand img{width:44px;height:44px}
-.wordmark{font-weight:700;letter-spacing:.08em;font-size:18px;color:var(--navy)}
+.wordmark{font-weight:700;letter-spacing:.08em;font-size:18px;color:#fff}
 .hero h1{font-size:48px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:8px 0 12px}
-.hero p{color:#3A404A;max-width:680px;margin:0}
-.hero .eyebrow{color:var(--blue)}
+.hero p{color:var(--slatetext);max-width:680px;margin:0}
+.hero .eyebrow{color:var(--slatetext)}
 .tally{display:flex;gap:10px}
 .tally div{background:#fff;border:0;box-shadow:0 1px 3px rgba(6,9,18,.08);border-radius:10px;padding:12px 16px;min-width:110px}
 .tally b{display:block;font-size:28px;font-weight:600;line-height:1.1}
@@ -39,7 +39,7 @@ a{color:var(--blue)}
 .btn{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:8px 14px;border:1px solid var(--mist);background:var(--white);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--blue)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.dark{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.dark{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 /* layout */
 .wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:32px}
 nav.toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:13.5px}
@@ -85,10 +85,10 @@ footer em{color:var(--navy)}
 
 /* ---------- wireframe primitives ---------- */
 .desk{width:100%;max-width:980px;min-width:820px;background:var(--white);border:1px solid var(--wf2);border-radius:10px;overflow:hidden;display:grid;grid-template-columns:150px 1fr;font-size:12px;min-height:520px;box-shadow:0 1px 0 var(--wf2)}
-.side{background:var(--ash2);border-right:0;color:#3A404A;padding:10px 8px;display:flex;flex-direction:column;gap:1px}
-.side .lg{display:flex;align-items:center;gap:6px;color:var(--navy);font-weight:700;letter-spacing:.08em;font-size:11px;padding:2px 6px 6px}.side .lg small{font-weight:500;letter-spacing:0;color:var(--blue);font-size:10px}.side .bar4{height:3px;margin:0 6px 6px;border-radius:2px;overflow:hidden}
+.side{background:var(--slate);border-right:0;color:var(--slatetext);padding:10px 8px;display:flex;flex-direction:column;gap:1px}
+.side .lg{display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;letter-spacing:.08em;font-size:11px;padding:2px 6px 6px}.side .lg small{font-weight:500;letter-spacing:0;color:var(--slatetext);font-size:10px}.side .bar4{height:3px;margin:0 6px 6px;border-radius:2px;overflow:hidden}
 .side .lg img{width:18px;height:18px}
-.side .sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#5A606A;text-transform:uppercase;padding:8px 6px 2px}
+.side .sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#9AA4BF;text-transform:uppercase;padding:8px 6px 2px}
 .side .it{padding:4px 6px;border-radius:5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .side .it.on{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(6,9,18,.08);border-radius:999px}
 .side .it svg{width:13px;height:13px;stroke-width:1.5}
@@ -201,12 +201,12 @@ footer em{color:var(--navy)}
 
 /* ---- mobile: NCONS brand, HSBC-style structure (dark header band, soft canvas, white cards) ---- */
 .scrn{--blue:#5E68AA;--sky:#5E68AA;--sky100:#E8EAF6;--sky50:#F0F2FF;--line:#E1E5F2;--wf:#E8EBF5;--wf2:#D9DEEE;background:#F0F2FF}
-.scrn.dark{background:#454B54}
-.scrn:not(.dark) .notch{background:#CDD2D9;color:var(--navy)}
-.scrn:not(.dark) .notch i{background:#2A2F36}
-.ph{margin:-6px -14px 2px;padding:4px 16px 14px;background:#CDD2D9;color:var(--navy);display:flex;flex-direction:column;gap:6px;border-radius:0 0 18px 18px}
-.ph .sub,.ph .mut{color:#3A404A}.ph .big{color:var(--navy)}.ph .sec-l{color:#3A404A}.ph b{color:var(--navy)}
-.ph .chip,.ph .chip.info{background:#fff;border-color:#fff;color:var(--navy)}
+.scrn.dark{background:#252E45}
+.scrn:not(.dark) .notch{background:var(--slate);color:#fff}
+.scrn:not(.dark) .notch i{background:#1F2740}
+.ph{margin:-6px -14px 2px;padding:4px 16px 14px;background:var(--slate);color:#fff;display:flex;flex-direction:column;gap:6px;border-radius:0 0 18px 18px}
+.ph .sub,.ph .mut{color:var(--slatetext)}.ph .big{color:#fff}.ph .sec-l{color:var(--slatetext)}.ph b{color:#fff}
+.ph .chip,.ph .chip.info{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
 .ph .chip.ok{background:#E3F4EA;border-color:#E3F4EA;color:#04622F}
 .scrn .card,.scrn .tile,.scrn .kpi{background:#fff;border:0;box-shadow:0 1px 2px rgba(6,9,18,.06),0 4px 14px rgba(6,9,18,.06)}
 .scrn .card.soft{background:#fff}
@@ -217,8 +217,8 @@ footer em{color:var(--navy)}
 .scrn .prow{background:#fff;border:0;border-radius:10px;padding:8px 10px;margin-bottom:4px;box-shadow:0 1px 2px rgba(6,9,18,.05)}
 .scrn .cta.o{background:#fff;border:0;box-shadow:0 1px 2px rgba(6,9,18,.08)}
 .qa{display:flex;justify-content:space-between;margin-top:4px}
-.qa>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--navy);font-weight:500}
-.qa span{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--blue);box-shadow:0 1px 3px rgba(6,9,18,.12)}
+.qa>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--slatetext);font-weight:500}
+.qa span{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
 .qa span svg{width:18px;height:18px}
 .qa span.help{background:var(--red);color:#fff}
 /* desk: tinted canvas so cards stand out */
@@ -281,7 +281,7 @@ footer em{color:var(--navy)}
     <div><b>Built for the field</b><span>56 px targets, gloves, sunlight mode, offline in comms rooms.</span></div>
     <div><b>Respectful by design</b><span>Location only during jobs. Engineers see what is recorded.</span></div>
   </div>
-  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> one palette across web and mobile: NCONS blue (#5E68AA) for actions, ash grey (#CDD2D9) for header bands and the menu, soft lavender page (#F0F2FF) with white cards, Bai Jamjuree type and rounded buttons. Logo and four-colour bar appear everywhere.</span></div>
+  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> one palette across web and mobile: NCONS blue (#5E68AA) for actions, deep slate (#2F3A56) for header bands and the menu, soft lavender page (#F0F2FF) with white cards, Bai Jamjuree type and rounded buttons. Logo and four-colour bar appear everywhere.</span></div>
   <div class="legend">
     <span><i style="background:var(--green)"></i>Done / on track</span>
     <span><i style="background:var(--yellow)"></i>Due soon / caution</span>
@@ -769,7 +769,7 @@ footer em{color:var(--navy)}
     </div><div class="tabs" data-tabs="today"></div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>06:58</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
       <div class="ph" style="align-items:center"><div class="sec-l">New job offer</div>
-      <div class="timer" style="border-color:#fff;border-top-color:var(--blue);border-right-color:var(--blue)"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
+      <div class="timer" style="border-color:rgba(255,255,255,.2);border-top-color:#fff;border-right-color:#fff"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
       <div class="big" style="font-size:18px">Link down · P1</div>
       <div class="sub">DEMO-KOE-014 · Cologne · 22 min drive</div></div>
       <div class="card" style="text-align:left"><div class="check"><i data-lucide="package"></i>Collect C9300 at warehouse Köln</div><div class="check"><i data-lucide="user-round-check"></i>Escort required · booked by desk</div><div class="check"><i data-lucide="hard-hat"></i>Boots, hi-vis</div><div class="check"><i data-lucide="euro"></i>Rate card P1 · uplift applies</div></div>
@@ -823,7 +823,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-05 · M-06</div><h2>Ready to go and warehouse pick</h2><p>Before leaving: PPE, toolkit and materials with a kit photo. At the warehouse: GPS check-in and serial scan.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:20</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="ph"><div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div><div class="steps"><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span></div></div>
+      <div class="ph"><div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div><div class="steps"><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:rgba(255,255,255,.25)"></span><span style="background:rgba(255,255,255,.25)"></span><span style="background:rgba(255,255,255,.25)"></span><span style="background:rgba(255,255,255,.25)"></span></div></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Safety boots</span></span><span class="mut">site needs</span></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Hi-vis vest</span></span><span class="mut">site needs</span></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Toolkit (console, tester, crimper)</span></span></div>
@@ -885,7 +885,7 @@ footer em{color:var(--navy)}
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>09:05</span><i></i><span>●●●</span></div><div class="pb">
       <div class="ph"><div class="row between"><span class="sub">#48213 · on site 34 min</span><span class="chip">SLA 2h 26m</span></div><div class="big" style="font-size:19px">Work steps</div>
-      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span></div></div>
+      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:rgba(255,255,255,.25)"></span><span style="background:rgba(255,255,255,.25)"></span><span style="background:rgba(255,255,255,.25)"></span></div></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">1. NOC called · A. Weber</span></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">2. Rack photo before</span></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">3. Old switch removed · SN FOC1988C</span></div>
@@ -1004,7 +1004,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">C-01</div><h2>Live jobs and monthly SLA summary</h2><p>Clients see their own tickets live, the evidence pack after close, and a monthly summary.</p></div><span class="who">Client</span></div>
   <div class="scr-body"><div class="stage">
     <div class="desk" style="grid-template-columns:1fr"><div class="main">
-      <div class="top" style="background:var(--ash);color:var(--navy);border:0"><img src="../ncons-logo.png" alt="" style="width:20px;height:20px"><b style="letter-spacing:.08em">NCONS</b><span style="color:var(--ink2)">· Client portal · Demo client</span><span style="margin-left:auto" class="av">AM</span></div>
+      <div class="top" style="background:var(--slate);color:#fff;border:0"><img src="../ncons-logo.png" alt="" style="width:20px;height:20px"><b style="letter-spacing:.08em">NCONS</b><span style="color:var(--slatetext)">· Client portal · Demo client</span><span style="margin-left:auto" class="av">AM</span></div>
       <div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div>
       <div class="pad row" style="align-items:flex-start;gap:12px">
         <div class="col" style="flex:1"><div class="row between"><b>Live now</b><span class="pin">1</span></div>
