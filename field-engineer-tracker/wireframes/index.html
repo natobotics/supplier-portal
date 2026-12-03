@@ -10,29 +10,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#0277BD;--sky:#0EA5E9;--sky100:#E0F2FE;--sky50:#F0F9FF;--nconsblue:#5E68AA;--yellow:#C7BC30;--red:#C61A1C;--green:#059948;
-  --black:#060912;--navy:#1A2035;--grey:#8892B0;--mist:#D3E6F3;--soft:#F0F9FF;--white:#FFFFFF;
-  --ink:#1A2035;--ink2:#484D5D;--caution:#6B650F;--line:#E3EEF6;--wf:#EDF4FA;--wf2:#DAE7F1;
+  --blue:#5E68AA;--sky:#5E68AA;--sky100:#E8EAF6;--sky50:#F0F2FF;--ash:#CDD2D9;--ash2:#E6E9ED;--nconsblue:#5E68AA;--yellow:#C7BC30;--red:#C61A1C;--green:#059948;
+  --black:#060912;--navy:#1A2035;--grey:#8892B0;--mist:#CDD5F0;--soft:#F0F2FF;--white:#FFFFFF;
+  --ink:#1A2035;--ink2:#484D5D;--caution:#6B650F;--line:#E1E5F2;--wf:#E8EBF5;--wf2:#D9DEEE;
   --font:'Bai Jamjuree','Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font);color:var(--ink);background:#FFFFFF;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--soft);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--blue)}
 .bar4{display:flex;height:5px}.bar4 span{flex:1}.bar4 span:nth-child(1){background:var(--nconsblue)}.bar4 span:nth-child(2){background:var(--yellow)}.bar4 span:nth-child(3){background:var(--red)}.bar4 span:nth-child(4){background:var(--green)}
 .eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
 /* hero */
-.hero{background:#FFFFFF;color:var(--ink);border-bottom:1px solid var(--line)}
+.hero{background:var(--ash);color:var(--ink)}
 .hero-in{max-width:1320px;margin:0 auto;padding:40px 32px 44px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
 .brand img{width:44px;height:44px}
 .wordmark{font-weight:700;letter-spacing:.08em;font-size:18px;color:var(--navy)}
 .hero h1{font-size:48px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:8px 0 12px}
-.hero p{color:var(--ink2);max-width:680px;margin:0}
+.hero p{color:#3A404A;max-width:680px;margin:0}
 .hero .eyebrow{color:var(--blue)}
 .tally{display:flex;gap:10px}
-.tally div{background:var(--sky50);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:110px}
+.tally div{background:#fff;border:0;box-shadow:0 1px 3px rgba(6,9,18,.08);border-radius:10px;padding:12px 16px;min-width:110px}
 .tally b{display:block;font-size:28px;font-weight:600;line-height:1.1}
 .tally small{color:var(--ink2);font-size:12px}
 .hero-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
@@ -48,7 +48,7 @@ nav.toc a{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;bor
 nav.toc a:hover{background:var(--sky50)}
 nav.toc a .st{width:9px;height:9px;border-radius:50%;background:var(--wf2);flex:none;margin-top:6px}
 nav.toc a .st.ok{background:var(--green)}nav.toc a .st.chg{background:var(--red)}
-section.scr{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(2,119,189,.04),0 8px 24px rgba(2,119,189,.05);margin:0 0 28px;overflow:hidden;scroll-margin-top:16px}
+section.scr{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(94,104,170,.04),0 8px 24px rgba(94,104,170,.05);margin:0 0 28px;overflow:hidden;scroll-margin-top:16px}
 .scr-head{padding:20px 24px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
 .scr-head h2{font-size:24px;font-weight:500;letter-spacing:-.01em;margin:2px 0 4px;line-height:1.25}
 .scr-head p{margin:0;color:var(--ink2);max-width:760px}
@@ -85,12 +85,12 @@ footer em{color:var(--navy)}
 
 /* ---------- wireframe primitives ---------- */
 .desk{width:100%;max-width:980px;min-width:820px;background:var(--white);border:1px solid var(--wf2);border-radius:10px;overflow:hidden;display:grid;grid-template-columns:150px 1fr;font-size:12px;min-height:520px;box-shadow:0 1px 0 var(--wf2)}
-.side{background:#FFFFFF;border-right:1px solid var(--wf2);color:var(--ink2);padding:10px 8px;display:flex;flex-direction:column;gap:1px}
+.side{background:var(--ash2);border-right:0;color:#3A404A;padding:10px 8px;display:flex;flex-direction:column;gap:1px}
 .side .lg{display:flex;align-items:center;gap:6px;color:var(--navy);font-weight:700;letter-spacing:.08em;font-size:11px;padding:2px 6px 6px}.side .lg small{font-weight:500;letter-spacing:0;color:var(--blue);font-size:10px}.side .bar4{height:3px;margin:0 6px 6px;border-radius:2px;overflow:hidden}
 .side .lg img{width:18px;height:18px}
-.side .sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase;padding:8px 6px 2px}
+.side .sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#5A606A;text-transform:uppercase;padding:8px 6px 2px}
 .side .it{padding:4px 6px;border-radius:5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.side .it.on{background:var(--sky100);color:#075985;font-weight:500}
+.side .it.on{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(6,9,18,.08);border-radius:999px}
 .side .it svg{width:13px;height:13px;stroke-width:1.5}
 .main{display:flex;flex-direction:column;min-width:0}
 .top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--wf2)}
@@ -117,7 +117,7 @@ footer em{color:var(--navy)}
 .chip.ok{background:#E3F4EA;border-color:#B5E0C6;color:#04622F}
 .chip.warn{background:#F7F4D9;border-color:#E3DD9E;color:#5E5810}
 .chip.bad{background:#F9E1E1;border-color:#EDB2B2;color:#8E1214}
-.chip.info{background:var(--sky100);border-color:#BAE6FD;color:#075985}
+.chip.info{background:var(--sky100);border-color:#C5C9E6;color:#3C4485}
 .chip svg{width:11px;height:11px;stroke-width:1.5}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;border-radius:6px;padding:4px 9px;border:1px solid var(--wf2);background:#fff;white-space:nowrap;color:var(--ink)}
 .b.p{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -134,7 +134,7 @@ footer em{color:var(--navy)}
 .dot.g{background:var(--green)}.dot.y{background:var(--yellow)}.dot.r{background:var(--red)}.dot.b{background:var(--blue)}.dot.x{background:var(--grey)}
 .prog{height:5px;border-radius:3px;background:var(--wf);overflow:hidden}.prog i{display:block;height:100%;background:var(--blue)}
 .prog.g i{background:var(--green)}.prog i{background:var(--sky)}
-.map{background:#EAF5FC;border:1px solid var(--wf2);border-radius:8px;position:relative;overflow:hidden}
+.map{background:#EEF0F8;border:1px solid var(--wf2);border-radius:8px;position:relative;overflow:hidden}
 .map .mk{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--wf2)}
 .map .ring{position:absolute;border:1.5px dashed var(--grey);border-radius:50%;opacity:.7}
 .kan{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
@@ -175,7 +175,7 @@ footer em{color:var(--navy)}
 .tabs svg{width:18px;height:18px;stroke-width:1.5}
 .tabs .on{color:var(--blue)}
 .big{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-.hcard{background:linear-gradient(135deg,#0EA5E9,#0277BD);color:#fff;border-radius:16px;padding:14px}
+.hcard{background:var(--blue);color:#fff;border-radius:16px;padding:14px}
 .hcard .sm{color:#E0F2FE;font-size:11px}
 .slide{background:#fff;color:var(--navy);border-radius:999px;padding:6px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}
 .slide .k{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center}
@@ -187,7 +187,7 @@ footer em{color:var(--navy)}
 .cta.g{background:var(--green)}.cta.r{background:var(--red)}.cta.o{background:#fff;color:var(--ink);border:1px solid var(--wf2)}
 .sec-l{font-size:10px;font-family:var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
 .banner{border-radius:8px;padding:8px 10px;font-size:11px;display:flex;gap:6px;align-items:flex-start}
-.banner.r{background:#F9E1E1;color:#8E1214}.banner.y{background:#F7F4D9;color:#5E5810}.banner.b{background:var(--sky100);color:#075985}.banner.g{background:#E3F4EA;color:#04622F}
+.banner.r{background:#F9E1E1;color:#8E1214}.banner.y{background:#F7F4D9;color:#5E5810}.banner.b{background:var(--sky100);color:#3C4485}.banner.g{background:#E3F4EA;color:#04622F}
 .banner svg{width:14px;height:14px;flex:none;stroke-width:1.5;margin-top:1px}
 .timer{width:86px;height:86px;border-radius:50%;border:7px solid var(--wf);border-top-color:var(--blue);border-right-color:var(--blue);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:4px auto}
 .timer b{font-size:20px;font-weight:600;line-height:1}
@@ -222,14 +222,14 @@ footer em{color:var(--navy)}
 .qa span svg{width:18px;height:18px}
 .qa span.help{background:var(--red);color:#fff}
 /* desk: tinted canvas so cards stand out */
-.desk .main{background:#F5F9FD}.desk .top{background:#fff}.desk .kpi{background:#fff}
+.desk .main{background:#F3F4FA}.desk .card{border:0;box-shadow:0 1px 2px rgba(6,9,18,.05),0 3px 10px rgba(6,9,18,.04)}.desk .kpi{border:0;box-shadow:0 1px 2px rgba(6,9,18,.05)}.desk .top{background:#fff}.desk .kpi{background:#fff}
 
 /* ---- smooth buttons: pills on desk, soft rounded rectangles on mobile ---- */
 .btn,.b,.seg button{border-radius:999px;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
 .b{padding:5px 12px}
 .btn{padding:9px 18px}
 .btn:active,.b:active,.cta:active{transform:scale(.98)}
-.b.p,.btn.primary{box-shadow:0 2px 8px rgba(2,119,189,.25)}
+.b.p,.btn.primary{box-shadow:0 2px 8px rgba(94,104,170,.25)}
 .cta{border-radius:16px;min-height:50px;font-weight:600;letter-spacing:-.005em;transition:transform .1s}
 .cta:not(.o){box-shadow:0 6px 16px rgba(94,104,170,.28)}
 .cta.g{box-shadow:0 6px 16px rgba(5,153,72,.25)}
@@ -281,7 +281,7 @@ footer em{color:var(--navy)}
     <div><b>Built for the field</b><span>56 px targets, gloves, sunlight mode, offline in comms rooms.</span></div>
     <div><b>Respectful by design</b><span>Location only during jobs. Engineers see what is recorded.</span></div>
   </div>
-  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> the operations desk uses white cards on a pale sky canvas with sky blue accents (#0EA5E9, and #0277BD for readable buttons and links). The engineer app uses the NCONS brand palette in an HSBC-style structure: ash grey header band, quick actions, soft blue-grey page and white cards. Logo and four-colour bar appear everywhere.</span></div>
+  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> one palette across web and mobile: NCONS blue (#5E68AA) for actions, ash grey (#CDD2D9) for header bands and the menu, soft lavender page (#F0F2FF) with white cards, Bai Jamjuree type and rounded buttons. Logo and four-colour bar appear everywhere.</span></div>
   <div class="legend">
     <span><i style="background:var(--green)"></i>Done / on track</span>
     <span><i style="background:var(--yellow)"></i>Due soon / caution</span>
@@ -1004,7 +1004,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">C-01</div><h2>Live jobs and monthly SLA summary</h2><p>Clients see their own tickets live, the evidence pack after close, and a monthly summary.</p></div><span class="who">Client</span></div>
   <div class="scr-body"><div class="stage">
     <div class="desk" style="grid-template-columns:1fr"><div class="main">
-      <div class="top" style="background:#fff;color:var(--navy)"><img src="../ncons-logo.png" alt="" style="width:20px;height:20px"><b style="letter-spacing:.08em">NCONS</b><span style="color:var(--ink2)">· Client portal · Demo client</span><span style="margin-left:auto" class="av">AM</span></div>
+      <div class="top" style="background:var(--ash);color:var(--navy);border:0"><img src="../ncons-logo.png" alt="" style="width:20px;height:20px"><b style="letter-spacing:.08em">NCONS</b><span style="color:var(--ink2)">· Client portal · Demo client</span><span style="margin-left:auto" class="av">AM</span></div>
       <div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div>
       <div class="pad row" style="align-items:flex-start;gap:12px">
         <div class="col" style="flex:1"><div class="row between"><b>Live now</b><span class="pin">1</span></div>
