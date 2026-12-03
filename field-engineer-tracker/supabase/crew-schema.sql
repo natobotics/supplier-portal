@@ -132,9 +132,26 @@ from (values
 cross join (values (1,'action'),(2,'workforce'),(3,'delivery'),(4,'governance'),(5,'commercials'),(6,'reports'),(7,'access')) as a(n, area)
 on conflict (role, area) do nothing;
 
+-- ---------------------------------------------------------------- settings
+-- require_mfa: true (default, production) = desk and client users need two-factor (aal2).
+-- Staging may turn it off for demo logins:  update crew.settings set value = 'false' where key = 'require_mfa';
+create table if not exists crew.settings (
+  key   text primary key,
+  value jsonb not null
+);
+alter table crew.settings enable row level security;
+revoke all on crew.settings from anon, authenticated;
+insert into crew.settings (key, value) values ('require_mfa', 'true') on conflict (key) do nothing;
+
+create or replace function crew.mfa_required() returns boolean
+language sql stable security definer set search_path = crew, public as $$
+  select coalesce((select value = 'true'::jsonb from crew.settings where key = 'require_mfa'), true)
+$$;
+
 -- ---------------------------------------------------------------- helper functions
+-- true when the login has two-factor, or two-factor is switched off (staging demo only)
 create or replace function crew.aal2() returns boolean
-language sql stable as $$ select coalesce(auth.jwt() ->> 'aal', '') = 'aal2' $$;
+language sql stable as $$ select coalesce(auth.jwt() ->> 'aal', '') = 'aal2' or not crew.mfa_required() $$;
 
 create or replace function crew.can(p_area text, p_level int) returns boolean
 language sql stable security definer set search_path = crew, public as $$
@@ -170,12 +187,12 @@ $$;
 -- stamps two-factor and last sign-in on the caller's own user row
 create or replace function crew.touch_login() returns void
 language sql security definer set search_path = crew, public as $$
-  update crew.users set last_sign_in = now(), mfa = (mfa or crew.aal2()), status = case when status = 'invited' then 'active' else status end
+  update crew.users set last_sign_in = now(), mfa = (mfa or coalesce(auth.jwt() ->> 'aal', '') = 'aal2'), status = case when status = 'invited' then 'active' else status end
   where id = auth.uid()
 $$;
 
 revoke all on function crew.log(text), crew.touch_login() from public, anon;
-grant execute on function crew.aal2(), crew.can(text,int), crew.is_desk(), crew.my_person(), crew.my_contract(), crew.log(text), crew.touch_login() to authenticated;
+grant execute on function crew.mfa_required(), crew.aal2(), crew.can(text,int), crew.is_desk(), crew.my_person(), crew.my_contract(), crew.log(text), crew.touch_login() to authenticated;
 
 -- ---------------------------------------------------------------- triggers
 create or replace function crew.touch() returns trigger language plpgsql as $$

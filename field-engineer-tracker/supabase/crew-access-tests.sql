@@ -3,6 +3,9 @@
 -- A failing check stops with "ACCESS TEST FAILED: ...". Success ends with a notice.
 begin;
 
+-- the tests check the production rules, so two-factor is required here even if staging has it off
+update crew.settings set value = 'true' where key = 'require_mfa';
+
 -- test logins (fictional; removed again by the rollback)
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-a000-0000000000a1', 't-pm@example.com',     'authenticated', 'authenticated'),

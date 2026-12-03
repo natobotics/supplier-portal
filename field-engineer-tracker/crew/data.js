@@ -81,7 +81,7 @@ window.CrewData = (function () {
   const closeScreen = () => { const w = document.getElementById('cdWrap'); if (w) w.remove(); };
 
   function signInScreen(note) {
-    const f = screen('Sign in', `${note ? `<p>${esc(note)}</p>` : '<p>Use your own NCONS Crew login. Two-factor sign-in follows.</p>'}
+    const f = screen('Sign in', `${note ? `<p>${esc(note)}</p>` : '<p>Use your own NCONS Crew login.</p>'}
       <label>Email<input type="email" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
       <button class="cd-pri" type="submit">Sign in</button><button class="cd-ter" type="button" id="cdForgot">Forgot password</button>`, async f => {
@@ -106,6 +106,9 @@ window.CrewData = (function () {
     });
   }
   async function afterPassword() {
+    // staging can switch two-factor off (crew.settings require_mfa); production keeps it on
+    const { data: need } = await sb.rpc('mfa_required');
+    if (need === false) return enter();
     const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (a.currentLevel === 'aal2') return enter();
     const { data: fl } = await sb.auth.mfa.listFactors();
