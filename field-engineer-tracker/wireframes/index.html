@@ -163,12 +163,12 @@ footer em{color:var(--navy)}
 .palette{width:520px;margin:30px auto 0;background:#fff;border:1px solid var(--wf2);border-radius:12px;box-shadow:0 18px 40px rgba(6,9,18,.18);overflow:hidden}
 /* phone */
 .phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
-.phone{width:280px;background:var(--black);border-radius:38px;padding:10px;flex:none}
+.phone{width:280px;background:#3A3F47;border-radius:38px;padding:10px;flex:none}
 .scrn{background:#fff;border-radius:30px;height:560px;overflow:hidden;display:flex;flex-direction:column;font-size:12px;position:relative}
 .scrn.dark{background:var(--black);color:#F0F2FF}
 .notch{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:10.5px;font-weight:600}
 .notch i{width:70px;height:18px;background:var(--black);border-radius:10px;display:block}
-.scrn.dark .notch i{background:#1A2035}
+.scrn.dark .notch i{background:#2A2F36}
 .pb{padding:6px 14px;display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
 .tabs{display:flex;justify-content:space-around;border-top:1px solid var(--wf2);padding:7px 0 12px;font-size:10px;color:var(--ink2)}
 .tabs div{display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -201,13 +201,13 @@ footer em{color:var(--navy)}
 
 /* ---- mobile: NCONS brand, HSBC-style structure (dark header band, soft canvas, white cards) ---- */
 .scrn{--blue:#5E68AA;--sky:#5E68AA;--sky100:#E8EAF6;--sky50:#F0F2FF;--line:#E1E5F2;--wf:#E8EBF5;--wf2:#D9DEEE;background:#F0F2FF}
-.scrn.dark{background:var(--black)}
-.scrn:not(.dark) .notch{background:var(--black);color:#fff}
-.scrn:not(.dark) .notch i{background:#1A2035}
-.ph{margin:-6px -14px 2px;padding:4px 16px 14px;background:var(--black);color:#fff;display:flex;flex-direction:column;gap:6px;border-radius:0 0 18px 18px}
-.ph .sub,.ph .mut{color:#CDD5F0}.ph .big{color:#fff}.ph .sec-l{color:#8892B0}.ph b{color:#fff}
-.ph .chip,.ph .chip.info{background:#1A2035;border-color:#2B3350;color:#F0F2FF}
-.ph .chip.ok{background:#0B3B24;border-color:#0F5232;color:#C9F0DA}
+.scrn.dark{background:#454B54}
+.scrn:not(.dark) .notch{background:#CDD2D9;color:var(--navy)}
+.scrn:not(.dark) .notch i{background:#2A2F36}
+.ph{margin:-6px -14px 2px;padding:4px 16px 14px;background:#CDD2D9;color:var(--navy);display:flex;flex-direction:column;gap:6px;border-radius:0 0 18px 18px}
+.ph .sub,.ph .mut{color:#3A404A}.ph .big{color:var(--navy)}.ph .sec-l{color:#3A404A}.ph b{color:var(--navy)}
+.ph .chip,.ph .chip.info{background:#fff;border-color:#fff;color:var(--navy)}
+.ph .chip.ok{background:#E3F4EA;border-color:#E3F4EA;color:#04622F}
 .scrn .card,.scrn .tile,.scrn .kpi{background:#fff;border:0;box-shadow:0 1px 2px rgba(6,9,18,.06),0 4px 14px rgba(6,9,18,.06)}
 .scrn .card.soft{background:#fff}
 .scrn .tabs{background:#fff;border-top:1px solid #E1E5F2}
@@ -217,10 +217,10 @@ footer em{color:var(--navy)}
 .scrn .prow{background:#fff;border:0;border-radius:10px;padding:8px 10px;margin-bottom:4px;box-shadow:0 1px 2px rgba(6,9,18,.05)}
 .scrn .cta.o{background:#fff;border:0;box-shadow:0 1px 2px rgba(6,9,18,.08)}
 .qa{display:flex;justify-content:space-between;margin-top:4px}
-.qa>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#CDD5F0}
-.qa span{width:42px;height:42px;border-radius:50%;background:#1A2035;display:flex;align-items:center;justify-content:center;color:#fff}
+.qa>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--navy);font-weight:500}
+.qa span{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--blue);box-shadow:0 1px 3px rgba(6,9,18,.12)}
 .qa span svg{width:18px;height:18px}
-.qa span.help{background:var(--red)}
+.qa span.help{background:var(--red);color:#fff}
 /* desk: tinted canvas so cards stand out */
 .desk .main{background:#F5F9FD}.desk .top{background:#fff}.desk .kpi{background:#fff}
 @media (max-width:1100px){.hero-in{grid-template-columns:1fr}.hero h1{font-size:36px}.hero-actions{justify-content:flex-start}.wrap{grid-template-columns:1fr;padding:20px}nav.toc{display:none}.scr-body{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.review{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
@@ -268,7 +268,7 @@ footer em{color:var(--navy)}
     <div><b>Built for the field</b><span>56 px targets, gloves, sunlight mode, offline in comms rooms.</span></div>
     <div><b>Respectful by design</b><span>Location only during jobs. Engineers see what is recorded.</span></div>
   </div>
-  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> the operations desk uses white cards on a pale sky canvas with sky blue accents (#0EA5E9, and #0277BD for readable buttons and links). The engineer app uses the NCONS brand palette in an HSBC-style structure: near-black header band, quick actions, soft blue-grey page and white cards. Logo and four-colour bar appear everywhere.</span></div>
+  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> the operations desk uses white cards on a pale sky canvas with sky blue accents (#0EA5E9, and #0277BD for readable buttons and links). The engineer app uses the NCONS brand palette in an HSBC-style structure: ash grey header band, quick actions, soft blue-grey page and white cards. Logo and four-colour bar appear everywhere.</span></div>
   <div class="legend">
     <span><i style="background:var(--green)"></i>Done / on track</span>
     <span><i style="background:var(--yellow)"></i>Due soon / caution</span>
@@ -745,7 +745,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-01 · M-02</div><h2>Today and job offer</h2><p>The home screen shows one next step. Job offers arrive with an accept timer, like ride-hailing.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:31</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="ph"><div class="row between"><span class="sub">Good morning, Lena · Tue 8 Dec</span><span class="av" style="background:#1A2035;color:#fff">LH</span></div><div class="big">Today</div><div class="row"><span class="chip">3 jobs</span><span class="chip">1 briefing</span><span class="chip ok">Gold</span></div>
+      <div class="ph"><div class="row between"><span class="sub">Good morning, Lena · Tue 8 Dec</span><span class="av" style="background:#fff;color:var(--navy)">LH</span></div><div class="big">Today</div><div class="row"><span class="chip">3 jobs</span><span class="chip">1 briefing</span><span class="chip ok">Gold</span></div>
         <div class="qa"><div><span><i data-lucide="map-pin-check"></i></span>Check in</div><div><span><i data-lucide="package"></i></span>Spares</div><div><span><i data-lucide="file-text"></i></span>Report</div><div><span class="help"><i data-lucide="life-buoy"></i></span>Help</div></div></div>
       <div class="hcard"><div class="sm">Next step <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div><div style="font-size:18px;font-weight:600;margin:3px 0">Leave by 07:40</div><div class="sm">Warehouse Köln → DEMO-KOE-014</div>
         <div class="steps" style="margin:10px 0"><span class="d" style="background:#fff"></span><span class="d" style="background:#fff"></span><span class="d" style="background:#fff"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span></div>
@@ -756,7 +756,7 @@ footer em{color:var(--navy)}
     </div><div class="tabs" data-tabs="today"></div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>06:58</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
       <div class="ph" style="align-items:center"><div class="sec-l">New job offer</div>
-      <div class="timer" style="border-color:#1A2035;border-top-color:#fff;border-right-color:#fff"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
+      <div class="timer" style="border-color:#fff;border-top-color:var(--blue);border-right-color:var(--blue)"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
       <div class="big" style="font-size:18px">Link down · P1</div>
       <div class="sub">DEMO-KOE-014 · Cologne · 22 min drive</div></div>
       <div class="card" style="text-align:left"><div class="check"><i data-lucide="package"></i>Collect C9300 at warehouse Köln</div><div class="check"><i data-lucide="user-round-check"></i>Escort required · booked by desk</div><div class="check"><i data-lucide="hard-hat"></i>Boots, hi-vis</div><div class="check"><i data-lucide="euro"></i>Rate card P1 · uplift applies</div></div>
@@ -810,7 +810,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-05 · M-06</div><h2>Ready to go and warehouse pick</h2><p>Before leaving: PPE, toolkit and materials with a kit photo. At the warehouse: GPS check-in and serial scan.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:20</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="ph"><div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div><div class="steps"><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span></div></div>
+      <div class="ph"><div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div><div class="steps"><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span></div></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Safety boots</span></span><span class="mut">site needs</span></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Hi-vis vest</span></span><span class="mut">site needs</span></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Toolkit (console, tester, crimper)</span></span></div>
@@ -847,12 +847,12 @@ footer em{color:var(--navy)}
     <div class="phone"><div class="scrn dark"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:32</span><i></i><span>●●●</span></div><div class="pb">
       <div class="row between"><span class="sub">Check-in 2 of 3</span><span class="sub">Photo stays in the app</span></div>
       <div style="font-size:17px;font-weight:600">Show your PPE and uniform</div>
-      <div class="cam"><i data-lucide="person-standing" style="width:150px;height:150px;color:#1A2035;stroke-width:1"></i>
+      <div class="cam"><i data-lucide="person-standing" style="width:150px;height:150px;color:#6B727C;stroke-width:1"></i>
         <div style="position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:5px"><span class="chip ok"><i data-lucide="check"></i>Hi-vis</span><span class="chip ok"><i data-lucide="check"></i>NCONS shirt</span><span class="chip ok"><i data-lucide="check"></i>ID badge</span><span class="chip warn">Boots · show feet</span></div><span class="pin" style="position:absolute;bottom:8px;right:8px">2</span></div>
       <div class="shutter"><i></i></div>
     </div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:33</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
-      <div class="ph" style="align-items:center;padding-top:14px"><i data-lucide="circle-check-big" style="width:52px;height:52px;color:#4ADE80"></i>
+      <div class="ph" style="align-items:center;padding-top:14px"><i data-lucide="circle-check-big" style="width:52px;height:52px;color:var(--green)"></i>
       <div class="big" style="font-size:19px">Checked in · 27 min before SLA</div>
       <div class="sub">Site front ✓ · PPE ✓ · uniform ✓</div></div>
       <div class="banner r" style="text-align:left"><i data-lucide="octagon-alert"></i><span>Wait for your escort at reception. Do not enter alone.</span></div>
@@ -872,7 +872,7 @@ footer em{color:var(--navy)}
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>09:05</span><i></i><span>●●●</span></div><div class="pb">
       <div class="ph"><div class="row between"><span class="sub">#48213 · on site 34 min</span><span class="chip">SLA 2h 26m</span></div><div class="big" style="font-size:19px">Work steps</div>
-      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span></div></div>
+      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span><span style="background:#A9B0BA"></span></div></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">1. NOC called · A. Weber</span></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">2. Rack photo before</span></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">3. Old switch removed · SN FOC1988C</span></div>
@@ -939,7 +939,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-12</div><h2>Me: score, documents and earnings</h2><p>Engineers see their own tier, what is recorded about them, expiring documents, and (for contractors) earnings.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>19:02</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="ph"><div class="row"><span class="av" style="width:40px;height:40px;background:#1A2035;color:#fff">LH</span><div><b>Lena Hoffmann</b><div class="sub">Gold · C12 · contractor</div></div></div></div>
+      <div class="ph"><div class="row"><span class="av" style="width:40px;height:40px;background:#fff;color:var(--navy)">LH</span><div><b>Lena Hoffmann</b><div class="sub">Gold · C12 · contractor</div></div></div></div>
       <div class="g2"><div class="kpi"><small>On time</small><b>97%</b></div><div class="kpi"><small>Rating</small><b>4.8</b></div></div>
       <div class="sub">Keep 95%+ on time for 30 days to stay Gold <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
       <div class="sec-l">Documents</div>
@@ -972,9 +972,9 @@ footer em{color:var(--navy)}
     </div><div class="tabs" data-tabs="today"></div></div></div>
     <div class="phone"><div class="scrn dark"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:30</span><i></i><span>●●●</span></div><div class="pb">
       <div style="text-align:center;margin:18px 0 8px"><div style="font-size:44px;font-weight:300;letter-spacing:-.02em">07:30</div><div class="sub">Tuesday 8 December</div></div>
-      <div style="background:#1A2035;border-radius:12px;padding:10px"><div class="row between"><span class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · now</span></div><b>Leave in 10 minutes</b><div class="sub">Collect C9300 at warehouse Köln first. Site DEMO-KOE-014, escort booked 08:30.</div></div>
-      <div style="background:#1A2035;border-radius:12px;padding:10px"><div class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · 18:02</div><b>€ 240 approved</b><div class="sub">Job #48213 work report approved. Added to your December invoice.</div><span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
-      <div style="background:#1A2035;border-radius:12px;padding:10px"><div class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · yesterday</div><b>Insurance expires in 30 days</b><div class="sub">Upload your new certificate to keep getting jobs.</div></div>
+      <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:10px"><div class="row between"><span class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · now</span></div><b>Leave in 10 minutes</b><div class="sub">Collect C9300 at warehouse Köln first. Site DEMO-KOE-014, escort booked 08:30.</div></div>
+      <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:10px"><div class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · 18:02</div><b>€ 240 approved</b><div class="sub">Job #48213 work report approved. Added to your December invoice.</div><span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
+      <div style="background:rgba(255,255,255,.14);border-radius:12px;padding:10px"><div class="row" style="font-size:10.5px;color:var(--mist)"><img src="../ncons-logo.png" alt="" style="width:14px;height:14px">NCONS · yesterday</div><b>Insurance expires in 30 days</b><div class="sub">Upload your new certificate to keep getting jobs.</div></div>
     </div></div></div>
   </div></div>
   <div class="notes"><ol>
