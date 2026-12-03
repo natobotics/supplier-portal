@@ -217,7 +217,7 @@ footer em{color:#fff}
 .sb .ind{display:flex;gap:5px;align-items:center}
 .sb .ind svg{width:15px;height:15px}
 .scr.light .sb{background:var(--canvas);color:var(--ink)}
-.hd{background:var(--slate);color:#fff;padding:6px 20px 20px;border-radius:0 0 26px 26px;flex:none;display:flex;flex-direction:column;gap:8px}
+.hd{background:var(--slate);color:#fff;padding:4px 20px 18px;border-radius:0 0 26px 26px;flex:none;display:flex;flex-direction:column;gap:8px}
 .hd .sub{color:var(--slate-text)}
 .hd .t{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .hd .t.s{font-size:22px}
@@ -292,6 +292,22 @@ footer em{color:#fff}
 .ptop nav{display:flex;gap:4px;margin-left:24px}
 .ptop nav span{padding:7px 14px;border-radius:var(--r-pill);color:var(--slate-text);font-weight:500;font-size:13.5px}
 .ptop nav span.on{background:rgba(255,255,255,.12);color:#fff}
+
+/* phone branding */
+.scr>.bar4{height:3px;flex:none}
+.mb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--slate-text);font-weight:500}
+.mb img{width:20px;height:20px}
+.mb b{color:#fff;letter-spacing:.08em;font-size:12px;font-weight:700}
+.hd[style*="text-align:center"] .mb{justify-content:center}
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--slate);color:#fff;text-align:center;padding:0 28px}
+.splash img{width:96px;height:96px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+.splash .wm{font-size:30px;font-weight:700;letter-spacing:.08em;line-height:1}
+.splash .wm span{font-weight:500;letter-spacing:0;color:var(--slate-text)}
+.splash .tag{color:var(--slate-text);font-size:12.5px}
+.splash .tag em{color:#fff}
+.faceid{width:64px;height:64px;border-radius:20px;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;margin-top:18px}
+.faceid svg{width:32px;height:32px}
+[data-theme="dark"] .splash{background:#232B42}
 
 /* ---------- dark mode ---------- */
 [data-theme="dark"]{
@@ -637,8 +653,21 @@ footer em{color:#fff}
 <div class="group-t"><span class="eyebrow">04</span><h3>Engineer app</h3></div>
 
 <section class="sec" id="mobile">
-  <div class="sec-h"><div class="eyebrow">Today · Job offer · Job pack</div><h2>Start of the day</h2><p>One next step, quick actions in reach of the thumb, and an offer with a clear timer and everything the engineer needs to decide.</p></div>
+  <div class="sec-h"><div class="eyebrow">Sign in · Today · Job offer · Job pack</div><h2>Start of the day</h2><p>One next step, quick actions in reach of the thumb, and an offer with a clear timer and everything the engineer needs to decide.</p></div>
   <div class="sec-b"><div class="stage">
+    <div class="phone"><div class="scr"><div class="sb" data-sb="06:55"></div>
+      <div class="splash" data-nobrand>
+        <img src="" data-logo alt="NCONS logo">
+        <div class="wm">NCONS <span>Crew</span></div>
+        <div class="tag">Field engineering by NCONS Managed Services</div>
+        <div class="faceid"><i data-lucide="scan-face"></i></div>
+        <div style="font-weight:600">Sign in with Face ID</div>
+        <div class="mbtn p" style="width:100%;margin-top:18px">Use email and code</div>
+        <div class="tag" style="margin-top:14px">Build it. Support it. Scale it. — <em>Powered by intelligence.</em></div>
+      </div>
+      <div class="bar4" style="height:4px"><i></i><i></i><i></i><i></i></div>
+    </div></div>
+
     <div class="phone"><div class="scr"><div class="sb" data-sb="07:31"></div>
       <div class="hd"><div class="row between"><span class="sub">Good morning, Lena</span><span class="av s c6" style="background:rgba(255,255,255,.16)">LH</span></div><div class="t">Today</div><div class="row" style="gap:6px"><span class="chip">3 jobs</span><span class="chip">1 briefing</span><span class="chip gold"><i data-lucide="award"></i>Gold</span></div>
         <div class="qa"><div><span><i data-lucide="map-pin-check"></i></span>Check in</div><div><span><i data-lucide="package"></i></span>Spares</div><div><span><i data-lucide="file-text"></i></span>Report</div><div><span class="r"><i data-lucide="life-buoy"></i></span>Support</div></div></div>
@@ -689,7 +718,7 @@ footer em{color:#fff}
       </div></div></div>
 
     <div class="phone"><div class="scr dk"><div class="sb" data-sb="08:32" style="background:var(--slate-3)"></div>
-      <div style="padding:2px 20px 12px;display:flex;justify-content:space-between;align-items:center"><div><span class="eyebrow" style="color:var(--slate-text)">Check-in 2 of 3</span><div style="font-size:20px;font-weight:600">Show your PPE</div></div><span class="badge ok"><i data-lucide="map-pin"></i>38 m</span></div>
+      <div style="padding:2px 20px 12px;display:flex;justify-content:space-between;align-items:center"><div><div class="mb" style="margin-bottom:6px"><img src="" data-logo alt=""><b>NCONS</b>Crew</div><span class="eyebrow" style="color:var(--slate-text)">Check-in 2 of 3</span><div style="font-size:20px;font-weight:600">Show your PPE</div></div><span class="badge ok"><i data-lucide="map-pin"></i>38 m</span></div>
       <div class="cam" data-photo="ppe"><div class="detect"><span class="ok"><i data-lucide="check"></i>Hi-vis vest</span><span class="ok"><i data-lucide="check"></i>NCONS shirt</span><span class="ok"><i data-lucide="check"></i>ID badge</span><span class="w"><i data-lucide="arrow-down"></i>Show your boots</span></div></div>
       <div class="shutter"><i></i></div>
       <div style="text-align:center;font-size:11px;color:var(--slate-text);padding-bottom:18px" class="mono">08:32 · 50.9375, 6.9603 · #48213</div>
@@ -913,6 +942,16 @@ footer em{color:#fff}
     const v=[96.1,97.4,98.6,99.0]; const lab=['W45','W46','W47','W48'];
     el.innerHTML='<div style="display:flex;align-items:flex-end;gap:18px;height:100%">'+v.map((x,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span class="mono" style="font-size:11px;font-weight:600">'+x.toFixed(1)+'%</span><div style="width:100%;height:'+((x-90)*9)+'%;background:'+(i===3?'#5E68AA':'#C8CDEA')+';border-radius:8px 8px 4px 4px"></div><span class="sub" style="font-size:11px">'+lab[i]+'</span></div>').join('')+'</div>';
   });
+
+  // NCONS brand on every phone screen: four-colour bar under the status bar, logo row in the header
+  document.querySelectorAll('.phone .scr').forEach(scr=>{
+    const sb=scr.querySelector('.sb');
+    if(sb && !scr.querySelector(':scope>.bar4')) sb.insertAdjacentHTML('afterend','<div class="bar4"><i></i><i></i><i></i><i></i></div>');
+    const hd=scr.querySelector('.hd');
+    if(hd && !hd.querySelector('.mb')) hd.insertAdjacentHTML('afterbegin','<div class="mb"><img src="'+(window.NCONS_LOGO||'')+'" alt=""><b>NCONS</b>Crew</div>');
+  });
+  // client portal and lock screen get the logo too
+  document.querySelectorAll('img[data-logo]').forEach(i=>{ if(window.NCONS_LOGO) i.src=window.NCONS_LOGO; });
 
   // light / dark / auto theme
   const root=document.documentElement, KEY='ncons.crew.theme', mq=matchMedia('(prefers-color-scheme: dark)');
