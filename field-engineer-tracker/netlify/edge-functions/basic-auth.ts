@@ -220,6 +220,11 @@ export default async (req: Request, context: Context) => {
     if (who.role !== "admin" && ADMIN_ONLY_PATHS.has(path)) {
       return new Response("Not available in the demo.", { status: 403, headers: { "cache-control": "no-store" } });
     }
+    // The demo account opens the new NCONS Crew app; ?classic=1 keeps the old tracker reachable.
+    // The admin account is never redirected and keeps the tracker at "/".
+    if (who.role === "demo" && (path === "/" || path === "/index.html") && !url.searchParams.has("classic")) {
+      return new Response(null, { status: 303, headers: { location: "/crew/", "cache-control": "no-store" } });
+    }
     const upstream = await context.next();
     const type = upstream.headers.get("content-type") ?? "";
     if (type.includes("text/html")) {
