@@ -11,16 +11,19 @@
     'action-centre': {
       p: 'Your start page. Everything that needs a person today is in one list, so you can work top to bottom and stop when it is empty.',
       see: [
-        ['Numbers at the top', 'Jobs, on-time arrival, open escalations, SLA at risk and engineers ready for dispatch. Switch between Today and This week.'],
-        ['Items needing your action', 'Red is urgent, amber is today, blue is for information. The timer shows how long is left before it becomes a problem.'],
-        ['Coverage today', 'For each cluster: how many sites have work and how many engineers are ready.']
+        ['Numbers at the top', 'Counted from the jobs: jobs today or this week, on-time arrival, open escalations, SLA at risk and engineers ready for dispatch. Click a number to open the list behind it.'],
+        ['Items needing your action', 'Red is urgent, amber is today, blue is for information. The timer shows how long is left, or how long it is overdue.'],
+        ['Contract items', 'Rules from the client contract: send engineer details 5 days before a visit, replace a no-show within 2 business hours, get approval for out-of-hours work, bill late cancellations, and get client sign-off before invoicing.'],
+        ['Coverage today', 'For each cluster: how many sites there are and how many engineers are ready.']
       ],
       tasks: [
-        ['Clear an urgent item', ['Start with the red items at the top of the list.', 'Press the button on the right of the row (for example Take, Call or Swap backup).', 'The item leaves the list. Use Undo in the message at the bottom if you pressed the wrong one.']],
-        ['See only your items', ['Above the list, choose Mine.', 'Choose All to see everyone\'s items again.']],
+        ['Clear an urgent item', ['Start with the red items at the top of the list.', 'Press the button on the row, for example Take, Swap backup or Mark as sent.', 'The item leaves the list. Use Undo in the message at the bottom if you pressed the wrong one.']],
+        ['Replace an engineer who has not arrived', ['Find "Engineer not on site". The timer shows the 2 business hours the contract allows.', 'Press Call to reach the engineer, or Swap backup to open the job and pick someone else.']],
+        ['See only contract items or your own', ['Above the list, choose Contract or Mine. Choose All to see everything again.']],
+        ['Hide an item you have dealt with elsewhere', ['Press Done on the row.']],
         ['Choose what the page shows', ['Press Customise.', 'Tick the sections you want and untick the rest.']]
       ],
-      tips: ['Press ⌘K (Ctrl+K on Windows) anywhere to search for a menu, engineer, job or SALCODE.']
+      tips: ['Press ⌘K (Ctrl+K on Windows) anywhere to search for a menu, engineer, job or SALCODE.', 'The country menu at the top shows which countries are set up. Germany is live today.']
     },
     recruitment: {
       p: 'Find new engineers and move them from first contact to selected. Each column is one stage.',

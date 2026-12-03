@@ -71,6 +71,10 @@ svg{display:block}
 .topb{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
 .search{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:9px 14px;color:var(--ink-3);cursor:text;text-align:left}
 .search svg{width:17px;height:17px}
+.search .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+a.kpi{display:block;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}a.kpi:hover{border-color:var(--blue);box-shadow:var(--sh-1)}a.kpi:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kpi .more{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.ctry{border:0;cursor:pointer}.pop .mi[disabled]{opacity:.55;cursor:default}
 .kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;background:var(--surface);color:var(--ink-2);margin-left:auto}
 .grow{flex:1;min-width:0}
 .content{padding:24px;display:flex;flex-direction:column;gap:18px;max-width:1440px;width:100%}
@@ -203,7 +207,7 @@ svg{display:block}
   .search .lbl{display:none}.search .kbd{display:none}
   .content{padding:16px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .qrow{flex-wrap:wrap}.qrow .acts{width:100%;justify-content:flex-end}
+  .qrow{flex-wrap:wrap}.qrow .grow{flex:1 1 200px;min-width:0}.qrow .acts{width:100%;justify-content:flex-end}.qrow .timer{margin-left:48px}
   .h1{font-size:24px}
   .hide-sm{display:none}
 }
@@ -221,7 +225,7 @@ svg{display:block}
       <button class="btn ico menu-btn" id="menuBtn" aria-label="Open menu"><i data-lucide="menu"></i></button><a class="mlogo" href="#/action-centre" aria-label="NCONS Crew home"><img id="mlogo" alt="NCONS logo"></a>
       <button class="search" id="searchBtn" aria-label="Search"><i data-lucide="search"></i><span class="lbl">Search menus, engineers, SALCODEs</span><span class="kbd">⌘K</span></button>
       <div class="grow"></div>
-      <span class="badge info hide-sm"><i data-lucide="globe"></i>Germany</span>
+      <div class="rel hide-sm"><button class="badge info ctry" id="ctryBtn" aria-haspopup="true" aria-expanded="false" aria-label="Country: Germany"><i data-lucide="globe"></i><span id="ctryLbl">Germany</span><i data-lucide="chevron-down" style="width:13px;height:13px"></i></button><div class="pop" id="ctryPop" hidden style="min-width:260px"></div></div>
       <button class="btn ico" id="themeBtn" aria-label="Switch light or dark mode"><i data-lucide="sun-moon"></i></button>
       <div class="rel">
         <button class="btn ico bell" id="bellBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><i data-lucide="bell"></i><span class="pip" id="bellPip"></span></button>
@@ -394,7 +398,7 @@ $('toastUndo').onclick=()=>{ if(undoFn) undoFn(); $('toast').classList.remove('s
 /* ---------- nav ---------- */
 const NB={engineers:['var(--red)','Blocked engineers'],sites:['var(--red)','Briefing calls not booked'],escalations:['var(--red)','Open escalations'],dispatch:['rgba(255,255,255,.2)','Tickets waiting for an engineer'],inventory:['var(--red)','Spares not returned'],quality:['var(--blue)','Reports to review'],compliance:['var(--red)','Blocked by compliance'],commercials:['rgba(255,255,255,.2)','Invoices ready to send']};
 function renderNav(active){
-  const qn=S.queue.length;
+  const qn=allItems().length;
   let h='<a class="lg" href="#/action-centre"><img src="'+LOGO+'" alt="NCONS logo">NCONS <small>Crew</small></a><div class="bar4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
   NAV.forEach(n=>{
     if(LIVE&&n.k&&!CrewData.canSee(n.k)) return;
@@ -412,9 +416,11 @@ function renderNav(active){
 let period='today', filter='all', map=null, clusters=null, tick=null;
 const ACT={
   take:['Take','pri'],call:['Call','sec'],swap:['Swap backup','pri'],review:['Review','sec'],request:['Request','sec'],
-  book:['Book','sec'],remind:['Remind','sec'],chase:['Chase','sec']
+  book:['Book','sec'],remind:['Remind','sec'],chase:['Chase','sec'],
+  confirm:['Mark as sent','pri'],ooh:['Mark approved','sec'],bill:['Add to billing','sec'],signoff:['Mark signed off','sec'],hyper:['Open job','sec'],reorder:['Open stock','sec']
 };
-function fmt(ms){ if(ms<=0) return 'overdue'; const s=Math.floor(ms/1000),m=Math.floor(s/60); return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function dur(ms){ const m=Math.round(ms/6e4); return m<60?m+' min':m<1440?Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''):Math.floor(m/1440)+' d'; }
+function fmt(ms){ if(ms<=0) return dur(-ms)+' overdue'; if(ms>864e5) return 'in '+dur(ms); const s=Math.floor(ms/1000),m=Math.floor(s/60); return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 
 function viewAction(){
@@ -433,17 +439,17 @@ function viewAction(){
       <label><input type="checkbox" data-w="coverage" ${w.coverage?'checked':''}>Coverage map</label>
       <label><input type="checkbox" data-w="gap" ${w.gap?'checked':''}>Coverage gap alert</label>
     </div></div>
-  ${w.kpis?`<div class="kpis">
-    <div class="kpi"><small>Jobs ${period==='today'?'today':'this week'}</small><b>${k.jobs}</b><span class="d up">▲ ${k.jobsD}</span></div>
-    <div class="kpi"><small>On-time arrival</small><b>${k.ontime}%</b><span class="d up">▲ ${k.ontimeD}</span></div>
-    <div class="kpi"><small>Open escalations</small><b style="color:var(--red-ink)">${DL&&S.dl&&period==='today'?DL.kpi().esc:k.esc}</b></div>
-    <div class="kpi"><small>SLA at risk</small><b>${DL&&S.dl&&period==='today'?DL.kpi().risk:k.risk}</b></div>
-    <div class="kpi"><small>Ready for dispatch</small><b>${WF?WF.counts().ready:k.ready}</b> <span class="sub">engineers</span></div>
-  </div>`:''}
+  ${w.kpis?(()=>{ const m=kpis(); return `<div class="kpis">
+    <a class="kpi" href="#/scheduling"><small>Jobs ${period==='today'?'today':'this week'}</small><b>${m.jobs}</b><span class="more">${m.jobsSub}</span></a>
+    <a class="kpi" href="#/reports"><small>On-time arrival</small><b>${m.ontime}</b><span class="more">${m.ontimeSub}</span></a>
+    <a class="kpi" href="#/escalations"><small>Open escalations</small><b style="color:var(--red-ink)">${m.esc}</b><span class="more">${m.escWait?m.escWait+' not yet taken':'All have an owner'}</span></a>
+    <a class="kpi" href="#/dispatch"><small>SLA at risk</small><b>${m.risk}</b><span class="more">Under 1 hour left</span></a>
+    <a class="kpi" href="#/engineers"><small>Ready for dispatch</small><b>${m.ready}</b> <span class="sub">engineers</span></a>
+  </div>`; })():''}
   <div class="grid2">
     ${w.queue?`<section class="card" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:12px">
       <div class="row between" style="flex-wrap:wrap;gap:8px"><div class="row"><h2 class="h3" id="qh">Items needing your action</h2><span class="badge bad" id="qCount">${S.queue.length}</span></div>
-      <div class="chips" id="qFilter">${[['all','All'],['urgent','Urgent'],['today','Today'],['week','This week'],['mine','Mine']].map(([f,l])=>`<button class="chipf ${filter===f?'on':''}" data-f="${f}">${l}</button>`).join('')}</div></div>
+      <div class="chips" id="qFilter">${[['all','All'],['urgent','Urgent'],['contract','Contract'],['mine','Mine']].map(([f,l])=>`<button class="chipf ${filter===f?'on':''}" data-f="${f}">${l}</button>`).join('')}</div></div>
       <div class="q" id="queue"></div>
     </section>`:''}
     <div style="display:flex;flex-direction:column;gap:18px">
@@ -464,29 +470,64 @@ function viewAction(){
   icons();
 }
 
-const QGO={q1:'#/escalations/e1',q2:'#/dispatch/48199',q3:'#/dispatch/48207',q5:'#/sites/DEMO-BON-007',q7:'#/inventory'};
+const QGO={q1:'#/escalations/e1',q2:'#/dispatch/48199',q3:'#/dispatch/48207',q4:'#/compliance',q5:'#/sites/DEMO-BON-007',q6:'#/knowledge',q7:'#/inventory'};
+// Fixed items plus items worked out from jobs (contract rules). With job data, q2 and q3 come from the jobs instead.
+function allItems(){
+  const done=S.qDone||[];
+  const fixed=S.queue.filter(q=>!(DL&&S.dl&&(q.id==='q2'||q.id==='q3')));
+  const derived=(DL&&S.dl?DL.actions():[]).filter(q=>!done.includes(q.id));
+  const rank={r:0,a:1,b:2};
+  return [...fixed,...derived].sort((x,y)=>(rank[x.sev]-rank[y.sev])||((x.due||9e15)-(y.due||9e15)));
+}
+// KPI numbers from the jobs
+function kpis(){
+  const jobs=(S.dl&&S.dl.jobs)||[], now=new Date();
+  const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)); mon.setHours(0,0,0,0); const sun=new Date(+mon+7*864e5);
+  const inP=j=>{ if(!j.when) return false; if(period==='today') return j.when.slice(0,10)===day(now); const t=Date.parse(j.when); return t>=+mon&&t<+sun; };
+  const pj=jobs.filter(j=>inP(j)&&!(j.cancel));
+  const ons=pj.filter(j=>j.st==='onsite').length, dn=pj.filter(j=>['review','closed'].includes(j.st)).length;
+  const hm=x=>{ const m=String(x||'').match(/(\d{1,2}):(\d{2})(?!.*\d{1,2}:\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+  const arr=jobs.filter(j=>j.when&&j.gates&&hm(j.gates.in)!=null&&!j.cancel);
+  const scope=arr.filter(inP).length?arr.filter(inP):arr;
+  const ok=scope.filter(j=>hm(j.gates.in)<=hm(j.when.slice(11))+15).length;
+  const k=DL&&S.dl?DL.kpi():{esc:0,risk:0};
+  return { jobs:pj.length, jobsSub:pj.length?`${ons} on site · ${dn} done`:'None scheduled',
+    ontime:scope.length?Math.round(ok/scope.length*100)+'%':'—', ontimeSub:scope.length?`${ok} of ${scope.length} arrivals within 15 min${arr.filter(inP).length?'':' · recent jobs'}`:'No arrivals yet',
+    esc:k.esc, escWait:((S.dl&&S.dl.esc)||[]).filter(e=>!e.resolved&&!e.ack).length, risk:k.risk, ready:WF?WF.counts().ready:0 };
+}
 function renderQueue(){
   const el=$('queue'); if(!el) return;
-  const list=S.queue.filter(q=>filter==='all'||(filter==='mine'?q.mine:q.tag===filter||(filter==='today'&&q.tag==='urgent')));
-  $('qCount').textContent=S.queue.length;
+  const items=allItems();
+  const list=items.filter(q=>filter==='all'||(filter==='mine'?q.mine:filter==='contract'?q.contract:q.tag===filter));
+  $('qCount').textContent=items.length;
   if(!list.length){
-    el.innerHTML=`<div class="empty"><div class="ic g"><i data-lucide="check-check"></i></div><b>${S.queue.length?'Nothing in this filter':'All clear'}</b><div class="sub">${S.queue.length?'Try another filter.':'No items need your action right now.'}</div></div>`;
+    el.innerHTML=`<div class="empty"><div class="ic g"><i data-lucide="check-check"></i></div><b>${items.length?'Nothing in this filter':'All clear'}</b><div class="sub">${items.length?'Try another filter.':'No items need your action right now.'}</div></div>`;
     icons(); return;
   }
   el.innerHTML=list.map(q=>{
     const stripe={r:'var(--red)',a:'var(--amber)',b:'var(--blue)'}[q.sev];
     const timer=q.due?`<span class="timer ${q.sev==='r'?'r':'a'}" data-due="${q.due}">${fmt(q.due-Date.now())}</span>`:'';
     const acts=q.mine?`<span class="badge info"><i data-lucide="user-check"></i>You</span><button class="btn ok sm" data-a="done" data-id="${q.id}"><i data-lucide="check"></i>Resolve</button>`
-      :q.acts.map(a=>`<button class="btn ${ACT[a][1]} sm" data-a="${a}" data-id="${q.id}">${ACT[a][0]}</button>`).join('')+`<button class="btn ter sm" data-a="done" data-id="${q.id}" aria-label="Mark done: ${esc(q.t)}"><i data-lucide="check"></i></button>`;
+      :q.acts.map(a=>`<button class="btn ${ACT[a][1]} sm" data-a="${a}" data-id="${q.id}">${ACT[a][0]}</button>`).join('')+`<button class="btn ter sm" data-a="done" data-id="${q.id}" title="Mark done and hide" aria-label="Mark done: ${esc(q.t)}"><i data-lucide="check"></i><span class="hide-sm">Done</span></button>`;
     return `<div class="qrow${q.mine?' mine':''}" id="row-${q.id}"><span class="stripe" style="background:${stripe}"></span><div class="ic ${q.sev}"><i data-lucide="${q.ic}"></i></div>
-      <div class="grow"><div class="t">${DL&&QGO[q.id]?`<a href="${QGO[q.id]}" style="color:inherit">${esc(q.t)}</a>`:esc(q.t)}</div><div class="sub">${esc(q.s)}</div></div>${timer}<div class="acts">${acts}</div></div>`;
+      <div class="grow"><div class="t">${(q.go||(DL&&QGO[q.id]))?`<a href="${q.go||QGO[q.id]}" style="color:inherit">${esc(q.t)}</a>`:esc(q.t)}</div><div class="sub">${esc(q.s)}</div></div>${timer}<div class="acts">${acts}</div></div>`;
   }).join('');
   icons();
 }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('#queue [data-a]'); if(!b) return;
-  const id=b.dataset.id, a=b.dataset.a, i=S.queue.findIndex(q=>q.id===id); if(i<0) return;
+  const id=b.dataset.id, a=b.dataset.a;
+  const dq=S.queue.findIndex(q=>q.id===id)<0?allItems().find(q=>q.id===id):null;
+  if(dq){ // item worked out from a job
+    const hide=(msg,undo)=>{ const row=$('row-'+id); if(row) row.classList.add('gone'); setTimeout(()=>{ renderQueue(); renderNav('action-centre'); icons(); },220); toast(msg,()=>{ undo(); renderQueue(); renderNav('action-centre'); icons(); }); };
+    if(a==='done'){ S.qDone=[...(S.qDone||[]),id]; save(); hide('Hidden from your list.',()=>{ S.qDone=S.qDone.filter(x=>x!==id); save(); }); return; }
+    if(a==='call'){ toast('Calling the engineer … (demo, no call is made)'); return; }
+    if(['swap','review','hyper','reorder'].includes(a)){ location.hash=dq.go; return; }
+    const r=DL.act(id,a); if(r) hide(r.msg,r.undo); return;
+  }
+  const i=S.queue.findIndex(q=>q.id===id); if(i<0) return;
   const q=S.queue[i];
   const done=(msg)=>{
     const row=$('row-'+id); if(row) row.classList.add('gone');
@@ -575,13 +616,19 @@ $('scrim').onclick=()=>$('app').classList.remove('open');
 function pop(btn,el,render){
   btn.onclick=e=>{ e.stopPropagation(); const open=el.hidden; closePops(); if(open){ if(render) render(); el.hidden=false; btn.setAttribute('aria-expanded','true'); icons(); } };
 }
-function closePops(){ ['bellPop','mePop'].forEach(id=>$(id).hidden=true); ['bellBtn','meBtn'].forEach(id=>$(id).setAttribute('aria-expanded','false')); }
+function closePops(){ ['bellPop','mePop','ctryPop'].forEach(id=>$(id).hidden=true); ['bellBtn','meBtn','ctryBtn'].forEach(id=>$(id).setAttribute('aria-expanded','false')); }
 document.addEventListener('click',e=>{ if(!e.target.closest('.pop')) closePops(); });
 pop($('bellBtn'),$('bellPop'),()=>{
   S.unread=false; save(); $('bellPip').hidden=true;
   $('bellPop').innerHTML='<div class="hd">Notifications</div>'+S.notifs.map(n=>`<div class="notif"><div class="ic ${n.c}"><i data-lucide="${n.ic}"></i></div><div><div>${esc(n.t)}</div><div class="sub">${esc(n.w)}</div></div></div>`).join('');
 });
 pop($('meBtn'),$('mePop'));
+/* ---------- country (Germany is live; others are added per contract) ---------- */
+const COUNTRIES=[['Germany',true],['United Kingdom'],['Netherlands'],['Poland'],['Spain'],['United States'],['India'],['United Arab Emirates'],['Singapore']];
+pop($('ctryBtn'),$('ctryPop'),()=>{
+  $('ctryPop').innerHTML='<div class="hd">Country</div>'+COUNTRIES.map(([n,on])=>`<button class="mi" type="button" ${on?'aria-current="true"':'disabled'}><i data-lucide="${on?'check':'circle-dashed'}"></i>${n}<small style="margin-left:auto;color:var(--ink-3);font-size:12px">${on?'Live':'Not set up'}</small></button>`).join('')
+    +'<hr><div class="sub" style="padding:4px 10px 8px">A country is added when a contract starts there, with its own clusters, sites, rates and working-time rules.</div>';
+});
 $('bellPip').hidden=!S.unread;
 
 /* ---------- command palette ---------- */

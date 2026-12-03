@@ -38,7 +38,7 @@ window.CrewDelivery = function (api) {
   const km = (a, b) => { if (!a || !b) return 400; const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]); const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
   const drive = (p, s, spare) => { let m = Math.round(km(GEO[p.city], GEO[s.city]) * 1.3 / 75 * 60) + 12; if (spare) m += Math.round((s.whKm || 10) * 1.3 / 40 * 60) + 6; return m; };
   const SKU = { 'C9300-48P': 'Cisco C9300-48P switch', 'C9200-24P': 'Cisco C9200-24P switch', 'SFP-10G-SR': 'SFP-10G-SR optic', 'MR46': 'Meraki MR46 access point', 'LC-LC-3M': 'Corning LC-LC 3 m lead', 'PSU-715W': '715 W power supply' };
-  const KIND = { breakfix: ['Break-fix', 'r'], pm: ['Preventive maintenance', 'g'], rollout: ['Rollout', 'b'], install: ['Install', 'b'] };
+  const KIND = { breakfix: ['Break-fix', 'r'], pm: ['Preventive maintenance', 'g'], rollout: ['Rollout', 'b'], install: ['Install', 'b'], hypercare: ['Hypercare', 'g'], survey: ['Site survey', 'b'] };
   const ST = { new: ['bad', 'New'], offered: ['warn', 'Offered'], assigned: ['info', 'Assigned'], enroute: ['info', 'En route'], onsite: ['info', 'On site'], review: ['warn', 'Report to review'], closed: ['ok', 'Closed'] };
   const PRI = { P1: 'solid', P2: 'warn', P3: 'neu', Planned: 'info' };
   const GATES = [['acc', 'Accepted', 'check', 'Job pack acknowledged'], ['brief', 'Briefing call', 'phone-call', 'Service desk briefing'], ['ready', 'Ready to go', 'backpack', 'PPE, toolkit and materials ticked · kit photo'], ['wh', 'Warehouse', 'warehouse', 'Spare booked out by serial'], ['in', 'Checked in', 'map-pin-check', 'Arrival and PPE photo · GPS'], ['work', 'Work steps', 'list-checks', 'Method of procedure'], ['close', 'Close-out', 'file-check', 'Report, sign-off and declarations']];
@@ -82,6 +82,10 @@ window.CrewDelivery = function (api) {
     };
     addOnsite('48266', 'Uplink degraded', 'DEMO-BER-011', So, 'P2', ['Cisco R&S', 'Fibre'], 50, 'CRC errors on the uplink to the core. Optic swapped, errors persist.');
     addOnsite('48248', 'Desk moves', 'DEMO-FRA-002', K, 'P3', ['Structured cabling'], 30, 'Move and re-patch 8 desks on floor 1.');
+    // contract cases for the Action centre (fictional): sign-off pending, late client cancellation, hypercare
+    jobs.push(base({ id: '48188', title: 'Switch stack replaced', site: 'DEMO-HAM-021', eng: L, when: stamp(at(60 * 30)), pri: 'P2', sla: 8, opened: at(60 * 34), skills: ['Cisco R&S'], st: 'closed', desc: 'Replace failed stack member and re-cable uplinks.', gates: { acc: 'Mon 07:10', brief: 'Mon 07:20', ready: 'Mon 07:40', wh: 'Mon 08:05', in: '08:52', work: '09:10', close: '12:30' }, report: { q: 95, sum: 'Stack member 2 replaced, stack re-formed, uplinks moved and tested.', dev: '1× C9300-48P swapped', tests: ['Link up', 'Ping', 'NOC confirmed'], out: 'Resolved', cause: 'Hardware failure', sign: 'Site contact J. Krause · 12:28' } }));
+    jobs.push(base({ id: '48192', title: 'Physical site survey', site: 'DEMO-FRA-002', eng: So, when: stamp(at(-60 * 5)), pri: 'Planned', kind: 'survey', opened: at(60 * 72), skills: ['Data centre'], st: 'closed', desc: 'Survey comms rooms, racks and patch panels for the new build.', cancel: { by: 'client', at: at(60 * 2), billed: false } }));
+    jobs.push(base({ id: '48176', title: 'Hypercare after cutover', site: 'DEMO-BER-011', eng: So, when: stamp(at(60 * 3)), pri: 'Planned', kind: 'hypercare', opened: at(60 * 48), skills: ['Wi-Fi survey'], st: 'onsite', desc: 'Floor walks after the network cutover. Log every user issue in the tracker.', gates: { in: tm(at(60 * 3 - 5)) }, hyper: { open: 2, closed: 5 } }));
     jobs.push(base({ id: '48284', title: 'Link flapping', site: 'DEMO-KOE-022', pri: 'P1', sla: 4, opened: at(9), skills: ['Cisco R&S'], spare: 'SFP-10G-SR', st: 'new', desc: 'Uplink Te1/1/1 flapping every few minutes. Users report drops.' }));
     jobs.push(base({ id: '48281', title: 'Access point offline', site: 'DEMO-BER-011', pri: 'P2', sla: 8, opened: at(42), skills: ['Meraki'], st: 'new', desc: 'AP-2F-03 offline since 07:10.' }));
     jobs.push(base({ id: '48286', title: 'Rack power check', site: 'DEMO-MUC-003', pri: 'P2', sla: 8, opened: at(75), skills: ['Data centre'], st: 'new', desc: 'PDU alarm on rack A4. Check feed and load.' }));
@@ -675,6 +679,65 @@ window.CrewDelivery = function (api) {
     draw();
   }
 
+  /* ---------- Action centre items worked out from jobs and stock ---------- */
+  // Contract rules behind these items: engineer details 5 days before a visit, replacement within
+  // 2 business hours of a no-show, late client cancellations are billable, out-of-hours work needs the
+  // client PM's approval, and nothing is invoiced before the client signs it off.
+  const HOUR = 60 * MIN, DAYMS = 24 * HOUR;
+  function addBizHours(from, h) { // 08:00–17:00, Monday to Friday
+    let t = from, left = h * HOUR;
+    for (let i = 0; i < 500 && left > 0; i++) {
+      const d = new Date(t), wd = d.getDay(), hr = d.getHours() + d.getMinutes() / 60;
+      if (wd === 0 || wd === 6 || hr >= 17) { d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); t = +d; continue; }
+      if (hr < 8) { d.setHours(8, 0, 0, 0); t = +d; continue; }
+      const end = new Date(t); end.setHours(17, 0, 0, 0);
+      const step = Math.min(left, +end - t); t += step; left -= step;
+    }
+    return t;
+  }
+  function actions() {
+    if (!D()) return [];
+    const now = Date.now(), out = [];
+    const nm = id => { const p = person(id); return p ? short(p.name) : 'no engineer'; };
+    const live = j => !['closed', 'review'].includes(j.st);
+    D().jobs.forEach(j => {
+      const w = j.when ? Date.parse(j.when) : NaN, d = new Date(w), wd = d.getDay(), hr = d.getHours();
+      const base = { job: j.id, go: '#/dispatch/' + j.id };
+      if (['assigned', 'offered', 'enroute'].includes(j.st) && j.eng && w < now - 15 * MIN && w > now - DAYMS && !(j.gates && j.gates.in))
+        out.push(Object.assign({ id: 'ns-' + j.id, sev: 'r', ic: 'user-x', contract: true, tag: 'urgent', t: 'Engineer not on site · replace within 2 business hours', s: `#${j.id} · ${j.site} · ${nm(j.eng)} was due ${tm(w)} · half-day penalty if no one reports`, due: addBizHours(w, 2), acts: ['call', 'swap'] }, base));
+      if (['assigned', 'offered'].includes(j.st) && j.eng && w > now && w - now < 5 * DAYMS && !j.confirmed)
+        out.push(Object.assign({ id: 'cf-' + j.id, sev: 'a', ic: 'mail-check', contract: true, tag: 'today', t: 'Send engineer details to the client', s: `#${j.id} · ${j.site} · ${nm(j.eng)} · visit ${fmtW(j.when)} · the contract asks for 5 days' notice`, due: w - 5 * DAYMS, acts: ['confirm'] }, base));
+      if (live(j) && j.st !== 'onsite' && w > now && (hr < 8 || hr >= 17 || wd === 0 || wd === 6) && !j.ooh) {
+        const we = wd === 0 || wd === 6;
+        out.push(Object.assign({ id: 'oh-' + j.id, sev: 'a', ic: 'moon', contract: true, tag: 'today', t: (we ? 'Weekend' : 'Out-of-hours') + ' visit needs the client PM\'s approval', s: `#${j.id} · ${j.site} · ${fmtW(j.when)} · billed at ${we ? '2×' : '1.5×'} the day rate`, acts: ['ooh'] }, base));
+      }
+      if (j.cancel && j.cancel.by === 'client' && !j.cancel.billed && w - j.cancel.at < DAYMS)
+        out.push(Object.assign({ id: 'lc-' + j.id, sev: 'a', ic: 'calendar-x', contract: true, tag: 'week', t: 'Client cancelled less than 24 hours ahead · day rate billable', s: `#${j.id} · ${j.title} · ${j.site} · cancelled ${Math.max(1, Math.round((w - j.cancel.at) / HOUR))} h before the visit`, acts: ['bill'] }, base));
+      if (j.st === 'closed' && !j.cancel && !j.signoff)
+        out.push(Object.assign({ id: 'so-' + j.id, sev: 'b', ic: 'file-signature', contract: true, tag: 'week', t: 'Client sign-off needed before invoicing', s: `#${j.id} · ${j.title} · ${j.site}`, acts: ['signoff'] }, base));
+      if (j.st === 'review')
+        out.push(Object.assign({ id: 'rv-' + j.id, sev: 'a', ic: 'file-check', tag: 'today', t: 'Work report to review', s: `#${j.id} · ${j.title} · ${j.site}${j.gates && j.gates.close ? ' · closed ' + j.gates.close : ''}`, acts: ['review'] }, base));
+      if (live(j) && j.spare && !(j.gates && j.gates.wh)) {
+        const s = site(j.site), it = s && D().inv.wh[s.cluster] && D().inv.wh[s.cluster][j.spare];
+        if (it && it.on < 1) out.push(Object.assign({ id: 'sp-' + j.id, sev: w - now < 2 * DAYMS ? 'r' : 'a', ic: 'package-x', tag: 'today', t: 'Spare out of stock for a job', s: `#${j.id} · ${j.spare} · none in warehouse ${whName(s.cluster)}`, acts: ['reorder'] }, base, { go: '#/inventory' }));
+      }
+      if (j.hyper && j.hyper.open > 0)
+        out.push(Object.assign({ id: 'hc-' + j.id, sev: 'b', ic: 'life-buoy', contract: true, tag: 'today', t: `Hypercare · ${j.hyper.open} open user issue${j.hyper.open === 1 ? '' : 's'}`, s: `#${j.id} · ${j.site} · keep the issue tracker up to date for the client PM`, acts: ['hyper'] }, base));
+    });
+    return out;
+  }
+  // Runs an Action centre button on a job. Returns the message and an undo, or null.
+  function act(id, a) {
+    const j = job(id.slice(id.indexOf('-') + 1)); if (!j) return null;
+    const log = m => j.log.push({ t: Date.now(), m });
+    const set = (k, v, m, msg) => { const old = j[k]; j[k] = v; log(m); save(); return { msg, undo: () => { j[k] = old; j.log.pop(); save(); } }; };
+    if (a === 'confirm') return set('confirmed', Date.now(), 'Engineer details sent to the client', 'Engineer details for #' + j.id + ' marked as sent to the client.');
+    if (a === 'ooh') return set('ooh', 'approved', 'Out-of-hours visit approved by the client PM', 'Out-of-hours visit #' + j.id + ' marked as approved by the client PM.');
+    if (a === 'signoff') return set('signoff', Date.now(), 'Client signed off the work', '#' + j.id + ' signed off by the client. It can now be invoiced.');
+    if (a === 'bill') { const old = j.cancel; return set('cancel', Object.assign({}, j.cancel, { billed: true }), 'Late cancellation added to billing', 'Day rate for #' + j.id + ' added to billing.') || old; }
+    return null;
+  }
+
   /* ---------- shell hooks ---------- */
   function counts() {
     if (!D()) return {};
@@ -701,5 +764,5 @@ window.CrewDelivery = function (api) {
     </section>`;
   }
 
-  return { views: { scheduling: viewScheduling, dispatch: viewDispatch, escalations: viewEscalations, inventory: viewInventory }, seed, counts, kpi, search, profileExtra };
+  return { views: { scheduling: viewScheduling, dispatch: viewDispatch, escalations: viewEscalations, inventory: viewInventory }, seed, counts, kpi, search, profileExtra, actions, act };
 };

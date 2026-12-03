@@ -27,7 +27,7 @@ window.CrewData = (function () {
     { t: 'escalations', key: 'id', get: S => S.dl && S.dl.esc, set: (S, v) => { S.dl.esc = v; }, cols: e => ({ job: e.job || null }) },
     { t: 'contracts', key: 'id', get: S => S.gov && S.gov.contracts, set: (S, v) => { S.gov.contracts = v; }, cols: c => ({ client: c.client, ref: c.ref || null, sites: c.sites || [] }) }
   ];
-  const DESK = ['queue', 'kpi', 'ready', 'widgets', 'notifs', 'unread'];
+  const DESK = ['queue', 'kpi', 'ready', 'widgets', 'notifs', 'unread', 'qDone'];
   const GOVC = ['pay', 'vol', 'avg', 'inv'];
   const GOVSKIP = ['contracts', 'users', 'audit', 'roles'].concat(GOVC);
   const KV = [
