@@ -587,5 +587,5 @@ window.CrewWorkforce = function (api) {
     }));
   }
 
-  return { views: { recruitment: viewRecruitment, onboarding: viewOnboarding, engineers: viewEngineers, offboarding: viewOffboarding }, seedPeople, counts, search };
+  return { views: { recruitment: viewRecruitment, onboarding: viewOnboarding, engineers: viewEngineers, offboarding: viewOffboarding }, seedPeople, counts, search, helpers: { score, tier, TIERB, compliance, dispatchState } };
 };

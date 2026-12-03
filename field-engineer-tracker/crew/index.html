@@ -216,7 +216,7 @@ svg{display:block}
   <div class="scrim" id="scrim"></div>
   <div class="main">
     <div class="bar4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="demo" id="demoBar"><i data-lucide="flask-conical" style="width:16px;height:16px"></i><span><b>Demo</b> · NCONS Crew phases 1–3 with sample data only. Names, sites and figures are fictional.</span><button class="btn sec sm" id="resetDemo">Reset demo data</button></div>
+    <div class="demo" id="demoBar"><i data-lucide="flask-conical" style="width:16px;height:16px"></i><span><b>Demo</b> · NCONS Crew phases 1–4 with sample data only. Names, sites and figures are fictional.</span><button class="btn sec sm" id="resetDemo">Reset demo data</button></div>
     <header class="topb">
       <button class="btn ico menu-btn" id="menuBtn" aria-label="Open menu"><i data-lucide="menu"></i></button><a class="mlogo" href="#/action-centre" aria-label="NCONS Crew home"><img id="mlogo" alt="NCONS logo"></a>
       <button class="search" id="searchBtn" aria-label="Search"><i data-lucide="search"></i><span class="lbl">Search menus, engineers, SALCODEs</span><span class="kbd">⌘K</span></button>
@@ -257,6 +257,7 @@ svg{display:block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="workforce.js"></script>
 <script src="sites.js"></script>
+<script src="delivery.js"></script>
 <script>
 (function(){
 'use strict';
@@ -278,7 +279,7 @@ const NAV=[
   {s:'Service delivery'},
   {k:'scheduling',l:'Scheduling',ic:'calendar-days',phase:4,d:'Planned work and break-fix on one calendar, with briefing calls booked before every visit.',f:[['calendar-range','Planner','Day, week and month views by cluster and engineer.'],['phone-call','Briefing calls','Mandatory service desk briefing a few days before each visit.'],['repeat','Planned maintenance','Recurring visits per site and contract.']]},
   {k:'dispatch',l:'Dispatch',ic:'send',phase:4,d:'Freshservice tickets become jobs; the best available engineer is suggested and offered the job.',f:[['refresh-cw','Freshservice sync','Tickets in, status and notes back out.'],['users','Smart matching','Distance, skills, tier, site clearance and compliance.'],['timer','Offers with timer','Offer to the top engineers; the first to accept gets the job.'],['shield-alert','Job gates','Briefing, ready check, warehouse, arrival evidence before work starts.']]},
-  {k:'escalations',l:'Escalations',ic:'siren',phase:4,badge:2,d:'Everything an engineer raises on site, routed to dispatcher, PM or client manager with timers.',f:[['door-closed','On-site issues','No access, technical, parts, site not ready, out of scope, running over.'],['timer','Response timers','Acknowledge in 5 minutes; escalate automatically when missed.'],['pause','SLA pause','Pause the SLA when the client causes the delay, with evidence.']]},
+  {k:'escalations',l:'Escalations',ic:'siren',phase:4,d:'Everything an engineer raises on site, routed to dispatcher, PM or client manager with timers.',f:[['door-closed','On-site issues','No access, technical, parts, site not ready, out of scope, running over.'],['timer','Response timers','Acknowledge in 5 minutes; escalate automatically when missed.'],['pause','SLA pause','Pause the SLA when the client causes the delay, with evidence.']]},
   {k:'sites',l:'Site directory',ic:'map-pin',phase:3,d:'Every client site by SALCODE: address, site map, comms rooms, access and site-specific rules.',f:[['building-2','Site profile','Address, contacts, opening hours, comms rooms and racks.'],['user-round-check','Access rules','Escort required, ID, induction, parking.'],['cable','Site rules','For example Corning cabling only, photo restrictions.'],['hard-hat','Health and safety','PPE level, hazards and emergency contacts.']]},
   {k:'inventory',l:'Inventory & spares',ic:'warehouse',phase:4,d:'Spares in each cluster warehouse: check in, take the part, return it if unused.',f:[['scan-line','Check-out','Engineer checks in at the warehouse and books out by serial.'],['undo-2','Returns','Unused spares and faulty parts back with RMA.'],['boxes','Stock levels','Minimum stock per cluster and alerts.']]},
   {s:'Governance'},
@@ -291,7 +292,7 @@ const NAV=[
   {k:'knowledge',l:'Knowledge base',ic:'book-open',phase:3,d:'The one library for every document and all training material. Engineers open it from the app on site; desk staff manage versions here.',f:[['book-open','SOPs','Step-by-step procedures by job type, versioned.'],['graduation-cap','Training material','Induction courses, videos and quizzes. Assigned through Onboarding and the Engineer directory; engineers take them in the app Training tab.'],['file-text','Site documents','Site maps, access and health and safety packs, linked to each SALCODE and added to the job pack.'],['megaphone','Change briefings','Process and client changes engineers must acknowledge.'],['file-badge','Templates and policies','Work report template, contracts by employment type, PPE and conduct policies.'],['check-check','Read receipts','Who has read or completed each version, and who is overdue.']]},
   {k:'users',l:'User access',ic:'users',phase:6,d:'Roles and permissions for every user.',f:[['user-cog','Roles','PM, dispatcher, recruiter, onboarding, finance, engineer, client.'],['key-round','Sign-in','Individual logins with two-factor sign-in.'],['history','Audit log','Who changed what and when.']]}
 ];
-const BUILT=3;
+const BUILT=4;
 const PAGES=Object.fromEntries(NAV.filter(n=>n.k).map(n=>[n.k,n]));
 
 /* ---------- demo data ---------- */
@@ -306,7 +307,7 @@ function seed(){
       {id:'q4',sev:'a',ic:'shield-alert',t:'Insurance expires in 9 days',s:'Marta W. · contractor · blocks dispatch on 17 Dec',acts:['request'],tag:'today'},
       {id:'q5',sev:'b',ic:'phone-call',t:'Briefing call not booked',s:'DEMO-BON-007 · visit in 2 days · Felix S.',acts:['book'],tag:'today'},
       {id:'q6',sev:'b',ic:'graduation-cap',t:'3 engineers have not acknowledged a change briefing',s:'New escalation process · sent 2 days ago',acts:['remind'],tag:'week'},
-      {id:'q7',sev:'a',ic:'package-x',t:'Spare not returned',s:'Warehouse Köln · C9300 FOC2391X · booked out 3 days ago',acts:['chase'],tag:'week'}
+      {id:'q7',sev:'a',ic:'package-x',t:'Spare not returned',s:'Warehouse Köln · C9300 FOC2207A · Felix S. · 2 days overdue',acts:['chase'],tag:'week'}
     ],
     kpi:{today:{jobs:23,jobsD:4,ontime:91,ontimeD:2.4,esc:2,risk:3,ready:41},week:{jobs:118,jobsD:9,ontime:93,ontimeD:1.1,esc:6,risk:5,ready:41}},
     ready:[3,4,1,5,3,2,4,3,2,3,4,3],
@@ -335,15 +336,19 @@ function openDrawer(html,bind){
 function closeDrawer(){ $('drawerWrap').hidden=true; $('drawer').innerHTML=''; }
 const API={
   $,esc,icons,toast:(m,u)=>toast(m,u),save,go:h=>{location.hash=h;},openDrawer,closeDrawer,
-  refreshNav:()=>renderNav(curKey),state:()=>S,profileExtra:p=>SM?SM.profileExtra(p):'',
+  refreshNav:()=>renderNav(curKey),state:()=>S,profileExtra:p=>(SM?SM.profileExtra(p):'')+(DL?DL.profileExtra(p):''),
+  replace:h=>{ history.replaceState(null,'',h); curArg=h.replace(/^#\/?/,'').split('/').slice(1).join('/'); },
   rerender:()=>{ const y=window.scrollY; if(VIEWS[curKey]) VIEWS[curKey](curArg); else if(curKey==='action-centre') viewAction(); renderNav(curKey); window.scrollTo(0,y); }
 };
 const WF=window.CrewWorkforce?window.CrewWorkforce(API):null;
+if(WF) API.wf=WF.helpers;
 const SM=window.CrewSites?window.CrewSites(API):null;
-const VIEWS=Object.assign({},WF?WF.views:{},SM?SM.views:{});
-function seedSites(){ if(!SM) return; const x=SM.seed(); S.sites=x.sites; S.kb={docs:x.docs,receipts:x.receipts}; }
+const DL=window.CrewDelivery?window.CrewDelivery(API):null;
+const VIEWS=Object.assign({},WF?WF.views:{},SM?SM.views:{},DL?DL.views:{});
+function seedSites(){ if(SM){ const x=SM.seed(); S.sites=x.sites; S.kb={docs:x.docs,receipts:x.receipts}; } if(DL&&S.sites) S.dl=DL.seed(); }
 if(WF&&!S.people){ S.people=WF.seedPeople(); save(); }
 if(SM&&!S.sites){ seedSites(); save(); }
+if(DL&&S.sites&&!S.dl){ S.dl=DL.seed(); save(); }
 save();
 
 /* ---------- theme ---------- */
@@ -368,12 +373,14 @@ function toast(msg,undo){
 $('toastUndo').onclick=()=>{ if(undoFn) undoFn(); $('toast').classList.remove('show'); };
 
 /* ---------- nav ---------- */
+const NB={engineers:['var(--red)','Blocked engineers'],sites:['var(--red)','Briefing calls not booked'],escalations:['var(--red)','Open escalations'],dispatch:['rgba(255,255,255,.2)','Tickets waiting for an engineer'],inventory:['var(--red)','Spares not returned']};
 function renderNav(active){
   const qn=S.queue.length;
   let h='<a class="lg" href="#/action-centre"><img src="'+LOGO+'" alt="NCONS logo">NCONS <small>Crew</small></a><div class="bar4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
   NAV.forEach(n=>{
     if(n.s){h+='<div class="s">'+n.s+'</div>';return;}
-    const wc=Object.assign({},WF?WF.counts():{},SM?SM.counts():{}); const cnt=wc[n.k]; const tag=n.k==='action-centre'?(qn?'<span class="n">'+qn+'</span>':''):(n.badge?'<span class="n">'+n.badge+'</span>':'')+(cnt?'<span class="n" style="background:'+(n.k==='engineers'||n.k==='sites'?'var(--red)':'rgba(255,255,255,.2)')+'" title="'+(n.k==='engineers'?'Blocked engineers':n.k==='sites'?'Briefing calls not booked':'In progress')+'">'+cnt+'</span>':'')+(n.phase>BUILT?'<span class="soon" title="Built in phase '+n.phase+'">P'+n.phase+'</span>':'');
+    const wc=Object.assign({},WF?WF.counts():{},SM?SM.counts():{},DL?DL.counts():{}); const cnt=wc[n.k]; const nb=NB[n.k]||['rgba(255,255,255,.2)','In progress'];
+    const tag=n.k==='action-centre'?(qn?'<span class="n">'+qn+'</span>':''):(cnt?'<span class="n" style="background:'+nb[0]+'" title="'+nb[1]+'">'+cnt+'</span>':'')+(n.phase>BUILT?'<span class="soon" title="Built in phase '+n.phase+'">P'+n.phase+'</span>':'');
     h+='<a class="it'+(n.k===active?' on':'')+'" href="#/'+n.k+'"'+(n.k===active?' aria-current="page"':'')+'><i data-lucide="'+n.ic+'"></i>'+n.l+tag+'</a>';
   });
   h+='<div class="me"><span class="av" style="background:#5E68AA">DU</span><div>Demo user<small>Project manager</small></div></div>';
@@ -408,8 +415,8 @@ function viewAction(){
   ${w.kpis?`<div class="kpis">
     <div class="kpi"><small>Jobs ${period==='today'?'today':'this week'}</small><b>${k.jobs}</b><span class="d up">▲ ${k.jobsD}</span></div>
     <div class="kpi"><small>On-time arrival</small><b>${k.ontime}%</b><span class="d up">▲ ${k.ontimeD}</span></div>
-    <div class="kpi"><small>Open escalations</small><b style="color:var(--red-ink)">${k.esc}</b></div>
-    <div class="kpi"><small>SLA at risk</small><b>${k.risk}</b></div>
+    <div class="kpi"><small>Open escalations</small><b style="color:var(--red-ink)">${DL&&S.dl&&period==='today'?DL.kpi().esc:k.esc}</b></div>
+    <div class="kpi"><small>SLA at risk</small><b>${DL&&S.dl&&period==='today'?DL.kpi().risk:k.risk}</b></div>
     <div class="kpi"><small>Ready for dispatch</small><b>${WF?WF.counts().ready:k.ready}</b> <span class="sub">engineers</span></div>
   </div>`:''}
   <div class="grid2">
@@ -436,6 +443,7 @@ function viewAction(){
   icons();
 }
 
+const QGO={q1:'#/escalations/e1',q2:'#/dispatch/48199',q3:'#/dispatch/48207',q5:'#/sites/DEMO-BON-007',q7:'#/inventory'};
 function renderQueue(){
   const el=$('queue'); if(!el) return;
   const list=S.queue.filter(q=>filter==='all'||(filter==='mine'?q.mine:q.tag===filter||(filter==='today'&&q.tag==='urgent')));
@@ -450,7 +458,7 @@ function renderQueue(){
     const acts=q.mine?`<span class="badge info"><i data-lucide="user-check"></i>You</span><button class="btn ok sm" data-a="done" data-id="${q.id}"><i data-lucide="check"></i>Resolve</button>`
       :q.acts.map(a=>`<button class="btn ${ACT[a][1]} sm" data-a="${a}" data-id="${q.id}">${ACT[a][0]}</button>`).join('')+`<button class="btn ter sm" data-a="done" data-id="${q.id}" aria-label="Mark done: ${esc(q.t)}"><i data-lucide="check"></i></button>`;
     return `<div class="qrow${q.mine?' mine':''}" id="row-${q.id}"><span class="stripe" style="background:${stripe}"></span><div class="ic ${q.sev}"><i data-lucide="${q.ic}"></i></div>
-      <div class="grow"><div class="t">${esc(q.t)}</div><div class="sub">${esc(q.s)}</div></div>${timer}<div class="acts">${acts}</div></div>`;
+      <div class="grow"><div class="t">${DL&&QGO[q.id]?`<a href="${QGO[q.id]}" style="color:inherit">${esc(q.t)}</a>`:esc(q.t)}</div><div class="sub">${esc(q.s)}</div></div>${timer}<div class="acts">${acts}</div></div>`;
   }).join('');
   icons();
 }
@@ -467,7 +475,7 @@ document.addEventListener('click',e=>{
   if(a==='take'){ q.mine=true; save(); renderQueue(); toast('You own this escalation. Dispatcher and engineer notified.'); return; }
   if(a==='call'){ toast('Calling Tobias K. … (demo, no call is made)'); return; }
   if(a==='swap'){ done('Backup engineer Felix S. offered the job. Tobias K. stood down.'); return; }
-  if(a==='review'){ done('Work report approved. Engineer and client notified.'); return; }
+  if(a==='review'){ if(DL&&S.dl){ location.hash='#/dispatch/48207'; return; } done('Work report approved. Engineer and client notified.'); return; }
   if(a==='request'){ done('Renewal request sent to Marta W. in the app and by email.'); return; }
   if(a==='book'){ done('Briefing call booked for Thursday 15:30 with Felix S.'); return; }
   if(a==='remind'){ done('Reminder sent to 3 engineers.'); return; }
@@ -564,9 +572,10 @@ function drawCmd(q){
   const m=s=>!q||s.toLowerCase().includes(q);
   const menus=NAV.filter(n=>n.k&&m(n.l)).map(n=>({g:'Menus',ic:n.ic,t:n.l,h:n.phase>BUILT?'Phase '+n.phase:'',go:()=>{location.hash='#/'+n.k;}}));
   const ppl=(WF?WF.search():[]).filter(x=>m(x.t)).slice(0,8).map(x=>({g:'People',ic:'user-round',t:x.t,h:x.h,go:x.go}));
+  const jobs=(DL&&S.dl?DL.search():[]).filter(x=>m(x.t)).slice(0,8).map(x=>({g:x.g,ic:x.ic,t:x.t,h:x.h||'',go:x.go}));
   const sites=(SM?SM.search():[]).filter(x=>m(x.t)).slice(0,10).map(x=>({g:x.g,ic:x.ic,t:x.t,h:x.h||'',go:x.go}));
   const actions=[{g:'Actions',ic:'sun-moon',t:'Switch light or dark mode',go:()=>$('themeBtn').click()},{g:'Actions',ic:'table-2',t:'Open classic engineer tracker',go:()=>{location.href='/?classic=1';}}].filter(a=>m(a.t));
-  cmdItems=[...menus,...ppl,...sites,...actions]; cmdSel=0;
+  cmdItems=[...menus,...ppl,...jobs,...sites,...actions]; cmdSel=0;
   let g='', h='';
   cmdItems.forEach((it,i)=>{ if(it.g!==g){g=it.g;h+=`<li class="grp" role="presentation">${g}</li>`;} h+=`<li role="option" data-i="${i}" class="${i===0?'sel':''}" aria-selected="${i===0}"><i data-lucide="${it.ic}"></i>${esc(it.t)}${it.h?`<small>${it.h}</small>`:''}</li>`; });
   $('cmdkList').innerHTML=h||'<li class="grp">No results</li>'; icons();
