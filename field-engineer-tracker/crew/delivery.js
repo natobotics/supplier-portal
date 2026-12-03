@@ -429,7 +429,9 @@ window.CrewDelivery = function (api) {
       const ok = shortlist(j).filter(c => !c.block).sort((a, b) => a.wave - b.wave || a.rank - b.rank).slice(0, 3);
       j.st = 'offered'; j.offers = ok.map(c => c.p.id); j.offerExp = Date.now() + 10 * MIN; j.log.push({ t: Date.now(), m: 'Offered to ' + ok.map(c => c.p.name).join(', ') });
       save(); refreshNav(); viewDispatch(); toast('Offer sent to ' + ok.length + ' engineers in the app.');
-      const id = j.id; setTimeout(() => { const x = job(id); if (!x || x.st !== 'offered') return; const pid = x.offers[0]; assign(x, pid, 'offer'); if (/^#\/dispatch/.test(location.hash)) viewDispatch(); toast(person(pid).name + ' accepted #' + id + ' (demo). Freshservice updated.'); }, 5000);
+      const id = j.id, appAs = (() => { try { return JSON.parse(localStorage.getItem('ncons.crew.app.as')); } catch (e) { return null; } })();
+      if (appAs && j.offers.includes(appAs)) { setTimeout(() => toast('Waiting for ' + short(person(appAs).name) + ' to accept in the engineer app.'), 1500); return; }
+      setTimeout(() => { const x = job(id); if (!x || x.st !== 'offered') return; const pid = x.offers[0]; assign(x, pid, 'offer'); if (/^#\/dispatch/.test(location.hash)) viewDispatch(); toast(person(pid).name + ' accepted #' + id + ' (demo). Freshservice updated.'); }, 5000);
       return;
     }
     if (k === 'withdraw') { j.st = 'new'; j.offers = []; j.log.push({ t: Date.now(), m: 'Offer withdrawn' }); save(); refreshNav(); viewDispatch(); toast('Offer withdrawn.'); return; }

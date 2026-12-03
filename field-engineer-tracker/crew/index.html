@@ -216,7 +216,7 @@ svg{display:block}
   <div class="scrim" id="scrim"></div>
   <div class="main">
     <div class="bar4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="demo" id="demoBar"><i data-lucide="flask-conical" style="width:16px;height:16px"></i><span><b>Demo</b> · NCONS Crew phases 1–4 with sample data only. Names, sites and figures are fictional.</span><button class="btn sec sm" id="resetDemo">Reset demo data</button></div>
+    <div class="demo" id="demoBar"><i data-lucide="flask-conical" style="width:16px;height:16px"></i><span><b>Demo</b> · NCONS Crew phases 1–5 with sample data only. Names, sites and figures are fictional.</span><a class="btn sec sm" href="app/" target="crewapp"><i data-lucide="smartphone"></i>Engineer app</a><button class="btn sec sm" id="resetDemo">Reset demo data</button></div>
     <header class="topb">
       <button class="btn ico menu-btn" id="menuBtn" aria-label="Open menu"><i data-lucide="menu"></i></button><a class="mlogo" href="#/action-centre" aria-label="NCONS Crew home"><img id="mlogo" alt="NCONS logo"></a>
       <button class="search" id="searchBtn" aria-label="Search"><i data-lucide="search"></i><span class="lbl">Search menus, engineers, SALCODEs</span><span class="kbd">⌘K</span></button>
@@ -235,6 +235,7 @@ svg{display:block}
           <div class="hd">Appearance</div>
           <div style="padding:2px 10px 8px"><div class="seg" id="themeSeg"><button data-set="light">Light</button><button data-set="dark">Dark</button><button data-set="auto">Auto</button></div></div>
           <hr>
+          <a href="app/" target="crewapp"><i data-lucide="smartphone"></i>Engineer app</a>
           <a href="/?classic=1"><i data-lucide="table-2"></i>Classic engineer tracker</a>
           <a href="../design/" target="_blank" rel="noopener"><i data-lucide="palette"></i>Visual design</a>
           <a href="../wireframes/" target="_blank" rel="noopener"><i data-lucide="layout-template"></i>Wireframes</a>
@@ -292,7 +293,7 @@ const NAV=[
   {k:'knowledge',l:'Knowledge base',ic:'book-open',phase:3,d:'The one library for every document and all training material. Engineers open it from the app on site; desk staff manage versions here.',f:[['book-open','SOPs','Step-by-step procedures by job type, versioned.'],['graduation-cap','Training material','Induction courses, videos and quizzes. Assigned through Onboarding and the Engineer directory; engineers take them in the app Training tab.'],['file-text','Site documents','Site maps, access and health and safety packs, linked to each SALCODE and added to the job pack.'],['megaphone','Change briefings','Process and client changes engineers must acknowledge.'],['file-badge','Templates and policies','Work report template, contracts by employment type, PPE and conduct policies.'],['check-check','Read receipts','Who has read or completed each version, and who is overdue.']]},
   {k:'users',l:'User access',ic:'users',phase:6,d:'Roles and permissions for every user.',f:[['user-cog','Roles','PM, dispatcher, recruiter, onboarding, finance, engineer, client.'],['key-round','Sign-in','Individual logins with two-factor sign-in.'],['history','Audit log','Who changed what and when.']]}
 ];
-const BUILT=4;
+const BUILT=5;
 const PAGES=Object.fromEntries(NAV.filter(n=>n.k).map(n=>[n.k,n]));
 
 /* ---------- demo data ---------- */
@@ -350,6 +351,9 @@ if(WF&&!S.people){ S.people=WF.seedPeople(); save(); }
 if(SM&&!S.sites){ seedSites(); save(); }
 if(DL&&S.sites&&!S.dl){ S.dl=DL.seed(); save(); }
 save();
+if(/[?&]seedfor=app\b/.test(location.search)) location.replace('app/');
+/* live sync with the engineer app (and other desk tabs) */
+window.addEventListener('storage',e=>{ if(e.key!==STORE||!e.newValue) return; try{ S=JSON.parse(e.newValue); }catch(x){ return; } renderNav(curKey); if(curKey==='action-centre'){ if($('queue')) renderQueue(); } else if(VIEWS[curKey]&&$('drawerWrap').hidden){ const y=window.scrollY; VIEWS[curKey](curArg); window.scrollTo(0,y); } icons(); });
 
 /* ---------- theme ---------- */
 const root=document.documentElement, TKEY='ncons.crew.theme', mq=matchMedia('(prefers-color-scheme: dark)');
@@ -574,7 +578,7 @@ function drawCmd(q){
   const ppl=(WF?WF.search():[]).filter(x=>m(x.t)).slice(0,8).map(x=>({g:'People',ic:'user-round',t:x.t,h:x.h,go:x.go}));
   const jobs=(DL&&S.dl?DL.search():[]).filter(x=>m(x.t)).slice(0,8).map(x=>({g:x.g,ic:x.ic,t:x.t,h:x.h||'',go:x.go}));
   const sites=(SM?SM.search():[]).filter(x=>m(x.t)).slice(0,10).map(x=>({g:x.g,ic:x.ic,t:x.t,h:x.h||'',go:x.go}));
-  const actions=[{g:'Actions',ic:'sun-moon',t:'Switch light or dark mode',go:()=>$('themeBtn').click()},{g:'Actions',ic:'table-2',t:'Open classic engineer tracker',go:()=>{location.href='/?classic=1';}}].filter(a=>m(a.t));
+  const actions=[{g:'Actions',ic:'sun-moon',t:'Switch light or dark mode',go:()=>$('themeBtn').click()},{g:'Actions',ic:'smartphone',t:'Open the engineer app',go:()=>{window.open('app/','crewapp');}},{g:'Actions',ic:'table-2',t:'Open classic engineer tracker',go:()=>{location.href='/?classic=1';}}].filter(a=>m(a.t));
   cmdItems=[...menus,...ppl,...jobs,...sites,...actions]; cmdSel=0;
   let g='', h='';
   cmdItems.forEach((it,i)=>{ if(it.g!==g){g=it.g;h+=`<li class="grp" role="presentation">${g}</li>`;} h+=`<li role="option" data-i="${i}" class="${i===0?'sel':''}" aria-selected="${i===0}"><i data-lucide="${it.ic}"></i>${esc(it.t)}${it.h?`<small>${it.h}</small>`:''}</li>`; });
