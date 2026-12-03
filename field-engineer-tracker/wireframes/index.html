@@ -223,6 +223,19 @@ footer em{color:var(--navy)}
 .qa span.help{background:var(--red);color:#fff}
 /* desk: tinted canvas so cards stand out */
 .desk .main{background:#F5F9FD}.desk .top{background:#fff}.desk .kpi{background:#fff}
+
+/* ---- smooth buttons: pills on desk, soft rounded rectangles on mobile ---- */
+.btn,.b,.seg button{border-radius:999px;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+.b{padding:5px 12px}
+.btn{padding:9px 18px}
+.btn:active,.b:active,.cta:active{transform:scale(.98)}
+.b.p,.btn.primary{box-shadow:0 2px 8px rgba(2,119,189,.25)}
+.cta{border-radius:16px;min-height:50px;font-weight:600;letter-spacing:-.005em;transition:transform .1s}
+.cta:not(.o){box-shadow:0 6px 16px rgba(94,104,170,.28)}
+.cta.g{box-shadow:0 6px 16px rgba(5,153,72,.25)}
+.cta.r{box-shadow:0 6px 16px rgba(198,26,28,.25)}
+.scrn .b{border-radius:12px;padding:7px 12px}
+.scrn .b.p{box-shadow:0 4px 12px rgba(94,104,170,.28)}
 @media (max-width:1100px){.hero-in{grid-template-columns:1fr}.hero h1{font-size:36px}.hero-actions{justify-content:flex-start}.wrap{grid-template-columns:1fr;padding:20px}nav.toc{display:none}.scr-body{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.review{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
 @media print{nav.toc,.hero-actions,.review .seg,.review textarea{display:none}.wrap{grid-template-columns:1fr}section.scr{break-inside:avoid}}
 </style>
