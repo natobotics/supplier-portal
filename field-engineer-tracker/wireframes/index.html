@@ -198,6 +198,31 @@ footer em{color:var(--navy)}
 .stars{color:var(--blue);letter-spacing:2px;font-size:18px}
 .prow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--wf);padding:7px 0}
 .scrn.dark .sub{color:var(--mist)}
+
+/* ---- mobile: NCONS brand, HSBC-style structure (dark header band, soft canvas, white cards) ---- */
+.scrn{--blue:#5E68AA;--sky:#5E68AA;--sky100:#E8EAF6;--sky50:#F0F2FF;--line:#E1E5F2;--wf:#E8EBF5;--wf2:#D9DEEE;background:#F0F2FF}
+.scrn.dark{background:var(--black)}
+.scrn:not(.dark) .notch{background:var(--black);color:#fff}
+.scrn:not(.dark) .notch i{background:#1A2035}
+.ph{margin:-6px -14px 2px;padding:4px 16px 14px;background:var(--black);color:#fff;display:flex;flex-direction:column;gap:6px;border-radius:0 0 18px 18px}
+.ph .sub,.ph .mut{color:#CDD5F0}.ph .big{color:#fff}.ph .sec-l{color:#8892B0}.ph b{color:#fff}
+.ph .chip,.ph .chip.info{background:#1A2035;border-color:#2B3350;color:#F0F2FF}
+.ph .chip.ok{background:#0B3B24;border-color:#0F5232;color:#C9F0DA}
+.scrn .card,.scrn .tile,.scrn .kpi{background:#fff;border:0;box-shadow:0 1px 2px rgba(6,9,18,.06),0 4px 14px rgba(6,9,18,.06)}
+.scrn .card.soft{background:#fff}
+.scrn .tabs{background:#fff;border-top:1px solid #E1E5F2}
+.scrn .hcard{background:var(--blue);box-shadow:0 8px 20px rgba(94,104,170,.35)}
+.scrn .chip.info{background:#E8EAF6;border-color:#C5C9E6;color:#3C4485}
+.scrn .banner.b{background:#E8EAF6;color:#3C4485}
+.scrn .prow{background:#fff;border:0;border-radius:10px;padding:8px 10px;margin-bottom:4px;box-shadow:0 1px 2px rgba(6,9,18,.05)}
+.scrn .cta.o{background:#fff;border:0;box-shadow:0 1px 2px rgba(6,9,18,.08)}
+.qa{display:flex;justify-content:space-between;margin-top:4px}
+.qa>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#CDD5F0}
+.qa span{width:42px;height:42px;border-radius:50%;background:#1A2035;display:flex;align-items:center;justify-content:center;color:#fff}
+.qa span svg{width:18px;height:18px}
+.qa span.help{background:var(--red)}
+/* desk: tinted canvas so cards stand out */
+.desk .main{background:#F5F9FD}.desk .top{background:#fff}.desk .kpi{background:#fff}
 @media (max-width:1100px){.hero-in{grid-template-columns:1fr}.hero h1{font-size:36px}.hero-actions{justify-content:flex-start}.wrap{grid-template-columns:1fr;padding:20px}nav.toc{display:none}.scr-body{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.review{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
 @media print{nav.toc,.hero-actions,.review .seg,.review textarea{display:none}.wrap{grid-template-columns:1fr}section.scr{break-inside:avoid}}
 </style>
@@ -243,7 +268,7 @@ footer em{color:var(--navy)}
     <div><b>Built for the field</b><span>56 px targets, gloves, sunlight mode, offline in comms rooms.</span></div>
     <div><b>Respectful by design</b><span>Location only during jobs. Engineers see what is recorded.</span></div>
   </div>
-  <div class="banner b" style="margin-top:14px"><span><b>Theme for this app:</b> pure white surfaces with sky blue accents (#0EA5E9 decorative, #0277BD for buttons and links so text stays readable). The NCONS logo and four-colour bar stay unchanged.</span></div>
+  <div class="banner b" style="margin-top:14px"><span><b>Theme:</b> the operations desk uses white cards on a pale sky canvas with sky blue accents (#0EA5E9, and #0277BD for readable buttons and links). The engineer app uses the NCONS brand palette in an HSBC-style structure: near-black header band, quick actions, soft blue-grey page and white cards. Logo and four-colour bar appear everywhere.</span></div>
   <div class="legend">
     <span><i style="background:var(--green)"></i>Done / on track</span>
     <span><i style="background:var(--yellow)"></i>Due soon / caution</span>
@@ -720,21 +745,20 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-01 · M-02</div><h2>Today and job offer</h2><p>The home screen shows one next step. Job offers arrive with an accept timer, like ride-hailing.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:31</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="row between"><span class="mut">Tue 8 Dec</span><span class="av">LH</span></div>
-      <div class="big">Today</div>
+      <div class="ph"><div class="row between"><span class="sub">Good morning, Lena · Tue 8 Dec</span><span class="av" style="background:#1A2035;color:#fff">LH</span></div><div class="big">Today</div><div class="row"><span class="chip">3 jobs</span><span class="chip">1 briefing</span><span class="chip ok">Gold</span></div>
+        <div class="qa"><div><span><i data-lucide="map-pin-check"></i></span>Check in</div><div><span><i data-lucide="package"></i></span>Spares</div><div><span><i data-lucide="file-text"></i></span>Report</div><div><span class="help"><i data-lucide="life-buoy"></i></span>Help</div></div></div>
       <div class="hcard"><div class="sm">Next step <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div><div style="font-size:18px;font-weight:600;margin:3px 0">Leave by 07:40</div><div class="sm">Warehouse Köln → DEMO-KOE-014</div>
         <div class="steps" style="margin:10px 0"><span class="d" style="background:#fff"></span><span class="d" style="background:#fff"></span><span class="d" style="background:#fff"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span><span style="background:#8892B0"></span></div>
         <div class="slide"><span class="k"><i data-lucide="chevron-right"></i></span>Slide to start ready check</div></div>
       <div class="sec-l">Later today <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div>
       <div class="card row between"><div><b>Switch swap</b><div class="sub">10:00 · P2 · 4 h SLA</div></div><i data-lucide="chevron-right"></i></div>
       <div class="card row between"><div><b>Briefing call</b><div class="sub">15:30 · Thursday job, Bonn</div></div><i data-lucide="chevron-right"></i></div>
-      <div class="banner y"><i data-lucide="bell"></i><span>Acknowledge site rules v7 for DEMO-KOE-014</span></div>
     </div><div class="tabs" data-tabs="today"></div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>06:58</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
-      <div class="sec-l" style="margin-top:6px">New job offer</div>
-      <div class="timer"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
+      <div class="ph" style="align-items:center"><div class="sec-l">New job offer</div>
+      <div class="timer" style="border-color:#1A2035;border-top-color:#fff;border-right-color:#fff"><b>01:42</b><span class="mut" style="font-size:9px">to accept</span></div><span class="pin" style="margin:0 auto">3</span>
       <div class="big" style="font-size:18px">Link down · P1</div>
-      <div class="sub">DEMO-KOE-014 · Cologne · 22 min drive</div>
+      <div class="sub">DEMO-KOE-014 · Cologne · 22 min drive</div></div>
       <div class="card" style="text-align:left"><div class="check"><i data-lucide="package"></i>Collect C9300 at warehouse Köln</div><div class="check"><i data-lucide="user-round-check"></i>Escort required · booked by desk</div><div class="check"><i data-lucide="hard-hat"></i>Boots, hi-vis</div><div class="check"><i data-lucide="euro"></i>Rate card P1 · uplift applies</div></div>
       <div class="cta o">Read job pack first <span class="pin" style="width:16px;height:16px;font-size:9px">4</span></div>
       <div class="g2"><div class="cta o">Decline</div><div class="cta g">Accept</div></div>
@@ -752,7 +776,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-03 · M-04</div><h2>Job pack and site learning</h2><p>Everything needed for this job in one scroll. Site induction and change briefings live in Learn.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:03</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="row"><i data-lucide="chevron-left"></i><b>Job pack · #48213</b></div>
+      <div class="ph"><div class="row"><i data-lucide="chevron-left"></i><span class="sub">#48213 · P1</span></div><div class="big" style="font-size:19px">Job pack</div><div class="sub">DEMO-KOE-014 · Cologne · B1-COM rack A3</div></div>
       <div class="banner r"><i data-lucide="octagon-alert"></i><span><b>Site rules</b> · escort only · Corning cabling only · photos need consent <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></span></div>
       <div class="img" style="height:90px">Site map · route to B1-COM</div>
       <div class="sec-l">Scope</div><div class="sub">Core switch uplink down. Replace C9300 in rack A3 U22 if faulty; NOC to push config.</div>
@@ -763,7 +787,7 @@ footer em{color:var(--navy)}
       <div class="cta" style="margin-top:auto">I have read this job pack</div>
     </div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>18:20</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="big">Learn</div>
+      <div class="ph"><div class="big">Learn</div><div class="row"><span class="chip">2 due</span><span class="chip ok">6 done</span></div></div>
       <div class="sec-l">Due before your next job <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
       <div class="card"><div class="row between"><b>Site induction · DEMO-FRA-002</b><span class="chip warn">12 min</span></div><div class="prog" style="margin-top:6px"><i style="width:40%"></i></div></div>
       <div class="card"><div class="row between"><b>Rules changed · DEMO-KOE-014 v7</b><span class="chip bad">Required</span></div><div class="sub">Corning cabling only, from 1 Dec</div></div>
@@ -786,7 +810,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-05 · M-06</div><h2>Ready to go and warehouse pick</h2><p>Before leaving: PPE, toolkit and materials with a kit photo. At the warehouse: GPS check-in and serial scan.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:20</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div>
+      <div class="ph"><div class="sec-l">Gate 3 of 7</div><div class="big" style="font-size:19px">Ready to go</div><div class="steps"><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span></div></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Safety boots</span></span><span class="mut">site needs</span></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Hi-vis vest</span></span><span class="mut">site needs</span></div>
       <div class="prow"><span class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">Toolkit (console, tester, crimper)</span></span></div>
@@ -796,8 +820,7 @@ footer em{color:var(--navy)}
       <div class="slide" style="background:var(--blue);color:#fff;margin-top:auto"><span class="k" style="background:#fff;color:var(--blue)"><i data-lucide="chevron-right"></i></span>Slide to set off</div>
     </div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>07:48</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="banner g"><i data-lucide="map-pin"></i><span>At warehouse Köln · checked in 07:48 <span class="pin" style="width:16px;height:16px;font-size:9px">2</span></span></div>
-      <div class="big" style="font-size:19px">Collect spares</div>
+      <div class="ph"><div class="sec-l">Warehouse Köln</div><div class="big" style="font-size:19px">Collect spares</div><div class="row"><span class="chip ok"><i data-lucide="map-pin"></i>Checked in 07:48</span><span class="pin" style="width:16px;height:16px;font-size:9px">2</span></div></div>
       <div class="img" style="height:150px">Scan serial label</div>
       <div class="card row between"><div><b>Cisco C9300-48P</b><div class="sub">SN FOC2391X</div></div><span class="chip ok">Booked to you</span></div>
       <div class="banner b"><i data-lucide="undo-2"></i><span>Return unused or faulty parts within 2 working days <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></span></div>
@@ -829,9 +852,9 @@ footer em{color:var(--navy)}
       <div class="shutter"><i></i></div>
     </div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>08:33</span><i></i><span>●●●</span></div><div class="pb" style="text-align:center">
-      <div style="margin-top:30px"><i data-lucide="circle-check-big" style="width:64px;height:64px;color:var(--green)"></i></div>
-      <div class="big" style="font-size:20px">Checked in · 27 min before SLA</div>
-      <div class="sub">Site front ✓ · PPE ✓ · uniform ✓</div>
+      <div class="ph" style="align-items:center;padding-top:14px"><i data-lucide="circle-check-big" style="width:52px;height:52px;color:#4ADE80"></i>
+      <div class="big" style="font-size:19px">Checked in · 27 min before SLA</div>
+      <div class="sub">Site front ✓ · PPE ✓ · uniform ✓</div></div>
       <div class="banner r" style="text-align:left"><i data-lucide="octagon-alert"></i><span>Wait for your escort at reception. Do not enter alone.</span></div>
       <div class="card" style="text-align:left"><b>Photo consent from site contact</b> <span class="pin" style="width:16px;height:16px;font-size:9px">3</span><div class="sub">Ask M. Braun to tap "I agree" for before and after photos</div><div class="g2" style="margin-top:6px"><span class="b">Not allowed</span><span class="b p">I agree · M. Braun</span></div></div>
       <div class="cta" style="margin-top:auto">Start work steps</div>
@@ -848,8 +871,8 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-08 · M-09</div><h2>Work steps and Need help</h2><p>Step-by-step checklist with photos at key steps. A Need help button is always one tap away.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>09:05</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="row between"><b>#48213 · on site 34 min</b><span class="chip info">SLA 2h 26m</span></div>
-      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span></span><span></span><span></span></div>
+      <div class="ph"><div class="row between"><span class="sub">#48213 · on site 34 min</span><span class="chip">SLA 2h 26m</span></div><div class="big" style="font-size:19px">Work steps</div>
+      <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span class="a"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span><span style="background:#2B3350"></span></div></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">1. NOC called · A. Weber</span></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">2. Rack photo before</span></div>
       <div class="check c-ok"><i data-lucide="circle-check"></i><span style="color:var(--ink)">3. Old switch removed · SN FOC1988C</span></div>
@@ -884,7 +907,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-10 · M-11</div><h2>Work report and site sign-off</h2><p>The report is mostly pre-filled. The engineer adds what was found and done, then the site contact signs on the same phone.</p></div><span class="who">Engineer, site contact</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>10:12</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="row between"><b>Work report</b><span class="chip info">72% pre-filled</span></div>
+      <div class="ph"><div class="row between"><span class="sub">#48213 · DEMO-KOE-014</span><span class="chip ok">72% pre-filled</span></div><div class="big" style="font-size:19px">Work report</div></div>
       <div class="sec-l">Auto <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
       <div class="sub">Timeline · gates · photos · serials · SLA met</div>
       <div class="sec-l">What did you find and do?</div>
@@ -896,8 +919,8 @@ footer em{color:var(--navy)}
       <div class="cta" style="margin-top:auto">Hand to site contact</div>
     </div></div></div>
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>10:15</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="sec-l">For the site contact <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
-      <div class="big" style="font-size:19px">Confirm the work</div>
+      <div class="ph"><div class="sec-l">For the site contact <span class="pin" style="width:16px;height:16px;font-size:9px">3</span></div>
+      <div class="big" style="font-size:19px">Confirm the work</div></div>
       <div class="card"><b>Switch replaced, uplinks restored</b><div class="sub">Lena H. · on site 08:31–10:14</div></div>
       <div class="sec-l">How was the engineer?</div><div class="stars">★★★★★</div>
       <div class="sec-l">Approved tools only?</div><div class="g2"><span class="b p">Yes</span><span class="b">No</span></div>
@@ -916,7 +939,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-12</div><h2>Me: score, documents and earnings</h2><p>Engineers see their own tier, what is recorded about them, expiring documents, and (for contractors) earnings.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>19:02</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="row"><span class="av" style="width:40px;height:40px">LH</span><div><b>Lena Hoffmann</b><div class="sub">Gold · C12 · contractor</div></div></div>
+      <div class="ph"><div class="row"><span class="av" style="width:40px;height:40px;background:#1A2035;color:#fff">LH</span><div><b>Lena Hoffmann</b><div class="sub">Gold · C12 · contractor</div></div></div></div>
       <div class="g2"><div class="kpi"><small>On time</small><b>97%</b></div><div class="kpi"><small>Rating</small><b>4.8</b></div></div>
       <div class="sub">Keep 95%+ on time for 30 days to stay Gold <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
       <div class="sec-l">Documents</div>
@@ -939,7 +962,7 @@ footer em{color:var(--navy)}
   <div class="scr-head"><div><div class="eyebrow">M-13 · M-14</div><h2>Activity feed and notifications</h2><p>Every job event lands in one live feed. Notifications say exactly what happened and what to do, like a banking app.</p></div><span class="who">Engineer</span></div>
   <div class="scr-body"><div class="stage"><div class="phones">
     <div class="phone"><div class="scrn"><div class="bar4" style="height:3px"><span></span><span></span><span></span><span></span></div><div class="notch"><span>18:05</span><i></i><span>●●●</span></div><div class="pb">
-      <div class="big">Activity</div>
+      <div class="ph"><div class="big">Activity</div><div class="row"><span class="chip">This week</span><span class="chip ok">+ € 960 approved</span></div></div>
       <div class="sec-l">Today <span class="pin" style="width:16px;height:16px;font-size:9px">1</span></div>
       <div class="prow"><span class="row"><span class="av" style="background:#E3F4EA;color:#04622F"><i data-lucide="check" style="width:12px;height:12px"></i></span><span><b>Report approved</b><div class="sub">#48213 · DEMO-KOE-014</div></span></span><b style="color:var(--green)">+ € 240</b></div>
       <div class="prow"><span class="row"><span class="av"><i data-lucide="pen-line" style="width:12px;height:12px"></i></span><span><b>Site sign-off</b><div class="sub">M. Braun · ★ 5</div></span></span><span class="mut">10:15</span></div>
