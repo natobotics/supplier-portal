@@ -263,6 +263,7 @@ svg{display:block}
 <script src="governance.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="help.js"></script>
 <script>
 function crewBoot(){
 'use strict';
@@ -622,6 +623,7 @@ if($('resetDemo')) if($('resetDemo')) $('resetDemo').onclick=()=>{ if(!confirm('
 
 $('mlogo').src=LOGO;
 route(); startTick();
+if(window.CrewHelp) CrewHelp({esc,icons,openDrawer,closeDrawer,page:()=>curKey,role:()=>LIVE?CrewData.me().role:'Project manager',user:()=>LIVE?CrewData.me().email:'',live:LIVE,canSee:k=>!LIVE||CrewData.canSee(k)});
 }
 (window.CrewData?CrewData.ready:f=>f())(crewBoot);
 </script>
