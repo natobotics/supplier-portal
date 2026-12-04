@@ -1,0 +1,248 @@
+{
+ "source": "Demo sample data (fictional)",
+ "extracted": "2026-12-02",
+ "country": "Germany",
+ "unmappedRows": 0,
+ "clusters": [
+  {
+   "id": "DemoC10",
+   "num": "10",
+   "hub": "Hamburg",
+   "type": "City hub",
+   "warehouse": "Hamburg",
+   "sites": 18,
+   "visits": 54,
+   "maxKm": 119,
+   "avgKm": 75,
+   "lat": 53.551,
+   "lon": 9.994,
+   "cities": [
+    {
+     "city": "Hamburg",
+     "sites": 9,
+     "lat": 53.551,
+     "lon": 9.994
+    },
+    {
+     "city": "Bremen",
+     "sites": 4,
+     "lat": 53.079,
+     "lon": 8.802
+    },
+    {
+     "city": "Kiel",
+     "sites": 3,
+     "lat": 54.323,
+     "lon": 10.123
+    },
+    {
+     "city": "Lübeck",
+     "sites": 2,
+     "lat": 53.866,
+     "lon": 10.687
+    }
+   ]
+  },
+  {
+   "id": "DemoC11",
+   "num": "11",
+   "hub": "Berlin",
+   "type": "City hub",
+   "warehouse": "Berlin",
+   "sites": 23,
+   "visits": 69,
+   "maxKm": 206,
+   "avgKm": 106,
+   "lat": 52.52,
+   "lon": 13.405,
+   "cities": [
+    {
+     "city": "Berlin",
+     "sites": 11,
+     "lat": 52.52,
+     "lon": 13.405
+    },
+    {
+     "city": "Leipzig",
+     "sites": 5,
+     "lat": 51.34,
+     "lon": 12.375
+    },
+    {
+     "city": "Dresden",
+     "sites": 4,
+     "lat": 51.05,
+     "lon": 13.738
+    },
+    {
+     "city": "Potsdam",
+     "sites": 3,
+     "lat": 52.391,
+     "lon": 13.065
+    }
+   ]
+  },
+  {
+   "id": "DemoC12",
+   "num": "12",
+   "hub": "Cologne",
+   "type": "City hub",
+   "warehouse": "Cologne",
+   "sites": 23,
+   "visits": 69,
+   "maxKm": 91,
+   "avgKm": 47,
+   "lat": 50.938,
+   "lon": 6.96,
+   "cities": [
+    {
+     "city": "Cologne",
+     "sites": 8,
+     "lat": 50.938,
+     "lon": 6.96
+    },
+    {
+     "city": "Düsseldorf",
+     "sites": 6,
+     "lat": 51.227,
+     "lon": 6.774
+    },
+    {
+     "city": "Essen",
+     "sites": 4,
+     "lat": 51.456,
+     "lon": 7.012
+    },
+    {
+     "city": "Dortmund",
+     "sites": 3,
+     "lat": 51.514,
+     "lon": 7.468
+    },
+    {
+     "city": "Bonn",
+     "sites": 2,
+     "lat": 50.737,
+     "lon": 7.098
+    }
+   ]
+  },
+  {
+   "id": "DemoC13",
+   "num": "13",
+   "hub": "Frankfurt am Main",
+   "type": "City hub",
+   "warehouse": "Frankfurt am Main",
+   "sites": 21,
+   "visits": 63,
+   "maxKm": 89,
+   "avgKm": 41,
+   "lat": 50.11,
+   "lon": 8.682,
+   "cities": [
+    {
+     "city": "Frankfurt am Main",
+     "sites": 10,
+     "lat": 50.11,
+     "lon": 8.682
+    },
+    {
+     "city": "Mainz",
+     "sites": 3,
+     "lat": 49.993,
+     "lon": 8.247
+    },
+    {
+     "city": "Darmstadt",
+     "sites": 3,
+     "lat": 49.873,
+     "lon": 8.651
+    },
+    {
+     "city": "Mannheim",
+     "sites": 3,
+     "lat": 49.487,
+     "lon": 8.466
+    },
+    {
+     "city": "Wiesbaden",
+     "sites": 2,
+     "lat": 50.078,
+     "lon": 8.24
+    }
+   ]
+  },
+  {
+   "id": "DemoC14",
+   "num": "14",
+   "hub": "Munich",
+   "type": "City hub",
+   "warehouse": "Munich",
+   "sites": 19,
+   "visits": 57,
+   "maxKm": 88,
+   "avgKm": 56,
+   "lat": 48.137,
+   "lon": 11.575,
+   "cities": [
+    {
+     "city": "Munich",
+     "sites": 12,
+     "lat": 48.137,
+     "lon": 11.575
+    },
+    {
+     "city": "Augsburg",
+     "sites": 3,
+     "lat": 48.371,
+     "lon": 10.898
+    },
+    {
+     "city": "Ingolstadt",
+     "sites": 2,
+     "lat": 48.766,
+     "lon": 11.426
+    },
+    {
+     "city": "Rosenheim",
+     "sites": 2,
+     "lat": 47.857,
+     "lon": 12.118
+    }
+   ]
+  },
+  {
+   "id": "DemoCH2",
+   "num": "CH02",
+   "hub": "Nuremberg",
+   "type": "Country hub",
+   "warehouse": "Nuremberg",
+   "sites": 11,
+   "visits": 33,
+   "maxKm": 112,
+   "avgKm": 44,
+   "lat": 49.452,
+   "lon": 11.077,
+   "cities": [
+    {
+     "city": "Nuremberg",
+     "sites": 6,
+     "lat": 49.452,
+     "lon": 11.077
+    },
+    {
+     "city": "Erlangen",
+     "sites": 3,
+     "lat": 49.59,
+     "lon": 11.004
+    },
+    {
+     "city": "Würzburg",
+     "sites": 2,
+     "lat": 49.792,
+     "lon": 9.954
+    }
+   ]
+  }
+ ]
+}

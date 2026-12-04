@@ -7,3 +7,10 @@ npm-debug.log*
 
 # Local Netlify folder
 .netlify
+
+# Client site data for the field engineer tracker: deployed to Netlify (behind login), never committed
+field-engineer-tracker/clusters-*.json
+!field-engineer-tracker/clusters-demo.json
+
+# Private working notes (SOW-derived, never committed)
+private-notes/

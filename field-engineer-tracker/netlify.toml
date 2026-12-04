@@ -1,0 +1,11 @@
+# Standalone Netlify site: ncons-field-engineers (separate from the supplier portal).
+# Deploy from this folder:  netlify deploy --prod
+# Login comes from Netlify env vars TRACKER_USER / TRACKER_PASS (never commit them);
+# see netlify/edge-functions/basic-auth.ts.
+# The engineer list is shared through /api/engineers and stored in Supabase (schema "tracker").
+# It needs TRACKER_SUPABASE_URL, TRACKER_SUPABASE_KEY and TRACKER_DB_KEY (secret) on the site;
+# see netlify/edge-lib/tracker-store.ts and supabase/tracker-schema.sql. Without them the list
+# stays in each browser and the header shows "This browser only".
+[build]
+  publish = "."
+  command = "echo 'static site, no build'"
