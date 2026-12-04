@@ -156,6 +156,9 @@ a.kpi{display:block;color:inherit;text-decoration:none;transition:border-color .
 .alert{border-radius:var(--r-md);padding:12px 14px;display:flex;gap:10px;font-size:13.5px;align-items:flex-start}
 .alert svg{width:18px;height:18px;flex:none;margin-top:1px}
 .alert.info{background:var(--info-bg);color:var(--info-ink)}.alert.warn{background:var(--amber-bg);color:var(--amber-ink)}.alert.bad{background:var(--red-bg);color:var(--red-ink)}
+body.ro #view .ptitle h1::after{content:'View only';display:inline-flex;vertical-align:middle;margin-left:10px;font:600 11.5px/1.35 var(--font,inherit);letter-spacing:0;padding:3px 10px;border-radius:var(--r-pill);background:var(--neutral);color:var(--ink-2)}
+body.ro #view .ptitle .btn.pri,body.ro #view .ptitle .btn.ok,body.ro #drawer .dfoot .btn:not([data-close]),body.ro #drawer .dfoot select{display:none}
+body.ro #drawer .dbody button:not([data-close]):not([data-tab]):not([data-tab2]):not([data-ro-ok]),body.ro #view .btn.pri,body.ro #view .btn.ok{opacity:.55;cursor:not-allowed}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#2F3A56;color:#fff;border-radius:var(--r-md);padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh-3);font-size:14px;z-index:100;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;cursor:pointer}
@@ -343,6 +346,7 @@ function openDrawer(html,bind){
   d.innerHTML=html; wrap.hidden=false; icons();
   const b1=d.querySelector('.dbody'); if(b1&&keep) b1.scrollTop=keep;
   if(bind) bind(d);
+  roDrawer(d);
   if(!keep){ const f=d.querySelector('.x'); if(f) f.focus({preventScroll:true}); }
 }
 function closeDrawer(){ $('drawerWrap').hidden=true; $('drawer').innerHTML=''; }
@@ -563,7 +567,7 @@ async function renderCoverage(){
   $('cTable').innerHTML='<thead><tr><th>Cluster</th><th class="num">Sites</th><th class="num">Ready</th><th>Status</th></tr></thead><tbody>'+
     rows.slice().sort((x,y)=>y.per-x.per).map(r=>`<tr><td><b>C${esc(r.c.num)}</b> ${esc(r.c.hub)}</td><td class="num">${r.c.sites}</td><td class="num">${r.ready}</td><td><span class="badge ${lab[r.st][0]}">${lab[r.st][1]}</span></td></tr>`).join('')+'</tbody>';
   const worst=rows.slice().sort((x,y)=>y.per-x.per)[0];
-  const g=$('gap'); if(g&&worst&&worst.st!=='g') g.innerHTML=`<div class="alert ${worst.st==='r'?'bad':'warn'}"><i data-lucide="users"></i><div><b>${worst.st==='r'?'Gap':'Stretched'} in C${esc(worst.c.num)} ${esc(worst.c.hub)}</b> · ${worst.ready} ready engineer${worst.ready===1?'':'s'} for ${worst.c.sites} sites. <a href="#/recruitment">Open recruitment</a></div></div>`;
+  const g=$('gap'); if(g&&worst&&worst.st!=='g') g.innerHTML=`<div class="alert ${worst.st==='r'?'bad':'warn'}"><i data-lucide="users"></i><div><b>${worst.st==='r'?'Gap':'Stretched'} in C${esc(worst.c.num)} ${esc(worst.c.hub)}</b> · ${worst.ready} ready engineer${worst.ready===1?'':'s'} for ${worst.c.sites} sites. <a href="#/recruitment/cluster=${encodeURIComponent(worst.c.num)}">Open recruitment for C${esc(worst.c.num)}</a></div></div>`;
   if(!window.L){ $('map').innerHTML='<div class="empty"><b>Map unavailable offline</b><div class="sub">The table below shows every cluster.</div></div>'; icons(); return; }
   if(map){ map.remove(); map=null; }
   map=L.map('map',{zoomControl:true,scrollWheelZoom:false,attributionControl:true}).setView([51.1,10.4],5.4);
@@ -592,6 +596,15 @@ function viewSoon(p){
 
 /* ---------- router ---------- */
 function viewNoAccess(p){ $('view').innerHTML=`<div class="card empty"><div class="ic a"><i data-lucide="lock"></i></div><b>${esc(p.l||'This page')} is not part of your role</b><div class="sub">Ask a project manager if you need access.</div></div>`; }
+/* view-only roles: the page shows, edit controls are hidden or refused (the database refuses the save too) */
+const RO=()=>!!(LIVE&&CrewData.canEdit&&CrewData.canSee(curKey)&&!CrewData.canEdit(curKey));
+const RO_OK='[data-close],[data-tab],[data-tab2],[role=tab],[data-ro-ok],.x,.seg button,.chipf,.ccard,a,[data-f],[data-stage]';
+const RO_MSG='Your role can view this page but not change it.';
+function roBlock(e){ if(!document.body.classList.contains('ro')) return; const t=e.target.closest('#view button,#drawer button,#drawer input,#view input[type=checkbox],#view [data-pay]'); if(!t||t.closest(RO_OK)) return; if(t.matches('#view button')&&!t.matches('.btn')) return; e.preventDefault(); e.stopImmediatePropagation(); toast(RO_MSG); }
+document.addEventListener('click',roBlock,true);
+document.addEventListener('change',e=>{ if(!document.body.classList.contains('ro')) return; const t=e.target; if(!t.closest('#view,#drawer')||t.closest(RO_OK)||t.type==='search') return; if(t.closest('#view')&&!t.closest('[data-pay],[data-set]')) return; e.stopImmediatePropagation(); toast(RO_MSG); API.rerender(); },true);
+document.addEventListener('dragstart',e=>{ if(document.body.classList.contains('ro')&&e.target.closest&&e.target.closest('#view')){ e.preventDefault(); toast(RO_MSG); } },true);
+function roDrawer(d){ if(!document.body.classList.contains('ro')) return; d.querySelectorAll('.dbody input,.dbody select,.dbody textarea,.dfoot select').forEach(x=>{ if(!x.closest(RO_OK)) x.disabled=true; }); const h=d.querySelector('.dhead'); if(h&&!h.querySelector('.rotag')) h.insertAdjacentHTML('beforeend','<span class="badge rotag" style="background:rgba(255,255,255,.14);color:#fff;align-self:flex-start"><i data-lucide="eye"></i>View only</span>'); icons(); }
 function route(){
   const parts=(location.hash.replace(/^#\/?/,'')||'action-centre').split('/');
   const p=PAGES[parts[0]]||PAGES['action-centre'];
@@ -601,6 +614,7 @@ function route(){
   document.title=p.l+' · NCONS Crew';
   if(map){ map.remove(); map=null; }
   const vw=$('view'); vw.onclick=vw.oninput=vw.onchange=vw.ondragstart=vw.ondragover=vw.ondrop=vw.ondragleave=null;
+  document.body.classList.toggle('ro',RO());
   if(LIVE&&!CrewData.canSee(p.k)) viewNoAccess(p); else if(p.k==='action-centre') viewAction(); else if(VIEWS[p.k]) VIEWS[p.k](curArg); else viewSoon(p);
   $('app').classList.remove('open'); $('app').classList.toggle('portal',p.k==='portal');
   icons(); window.scrollTo(0,0);

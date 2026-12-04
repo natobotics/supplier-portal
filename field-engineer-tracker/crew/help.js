@@ -28,18 +28,19 @@
     recruitment: {
       p: 'Find new engineers and move them from first contact to selected. Each column is one stage.',
       see: [
-        ['Columns', 'Lead → CV in → Screened → Interview → Shortlist → Selected. The number shows how many people are in each stage.'],
-        ['Cards', 'One card per candidate with city, employment type and key skills.'],
-        ['On hold and rejected', 'Candidates you have parked. Open them with the button at the top.']
+        ['Columns', 'Lead → CV in → Screened → Interview → Shortlist → Client interview → Selected. The number shows how many people are in each stage. On a phone, tap a stage at the top to see its cards.'],
+        ['Cards', 'One card per candidate with city, employment type, key skills and a match % for the cluster (green 75%+, amber 50%+, red below). Amber tags such as “Right to work: to check” show what is still open.'],
+        ['On hold and rejected', 'Candidates you have parked, with the date their personal data must be deleted.']
       ],
       tasks: [
-        ['Add a candidate', ['Press Add candidates.', 'Fill in name, city and employment type. Add the CV link if you have it.', 'Save. The card appears in Lead.']],
-        ['Move a candidate to the next stage', ['Drag the card to the next column.', 'Or open the card and press the Move to … button at the bottom.']],
-        ['Screen a candidate', ['Open the card. It opens on the Screening tab.', 'Tap each skill to mark it checked, and fill in type, cluster, travel, rate, languages and licence.', 'Press Move to … to take them to the next stage.']],
-        ['Book an interview', ['Open the card and choose the Interview tab.', 'Pick a time and save.']],
-        ['Park a candidate', ['Open the card and press Hold. Find them again under On hold at the top of the board.']]
+        ['Add candidates', ['Press Add candidates.', 'Paste LinkedIn links or names, one per line. Pick cluster, employment type and source (for an agency, add its name).', 'Press Add to Lead. If someone looks like they are already in Crew, you can skip them or add anyway.']],
+        ['Move a candidate to the next stage', ['Drag the card to the next column.', 'Or open the card and use the button at the bottom.']],
+        ['Screen a candidate', ['Open the card. It opens on the Screening tab.', 'Tap each must-have to set Passed, To check or Failed, and tick the kit they bring.', 'Fill in type, cluster, rate, languages, skills and certificates. The rate is checked against the rate card.']],
+        ['Book the interviews', ['Interview tab: pick a time, then score it to shortlist.', 'Client interview tab: book the client’s interview, then record Passed or Not passed. Only a pass can be selected.']],
+        ['Record consent and delete old data', ['On the Screening tab, fill in Data protection: when and how the candidate agreed.', 'When the keep-until date passes, a warning appears. Record fresh consent or press Delete candidate data.']],
+        ['Park a candidate', ['Open the card and press Hold, or pick a reason under Reject because…. Find them again under On hold at the top.']]
       ],
-      tips: ['Selected candidates appear in Onboarding automatically.']
+      tips: ['Selected candidates appear in Onboarding automatically.', 'Filters: on a phone, press Filters to choose cluster, type and skill.', 'If your role can only view this page, the title shows View only and edit buttons are hidden.']
     },
     onboarding: {
       p: 'Take a selected candidate to dispatch-ready. The steps depend on the employment type.',
@@ -267,7 +268,7 @@
       ['nav:sites', 'Site directory', 'Access rules and instructions for each SALCODE. Check them before you send someone.']
     ],
     'Recruiter': [
-      ['nav:recruitment', 'Recruitment', 'Your board: drag candidates from Lead to Selected.'],
+      ['nav:recruitment', 'Recruitment', 'Your board: drag candidates from Lead through the client interview to Selected.'],
       ['nav:onboarding', 'Onboarding', 'Selected candidates continue here until they are ready for dispatch.'],
       ['nav:engineers', 'Engineer directory', 'Everyone already working with us, with tiers and scores.']
     ],

@@ -236,6 +236,7 @@ window.CrewData = (function () {
   /* ---------------- helpers for the shell ---------------- */
   const can = (area, lv) => (perms[area] || 0) >= lv;
   function canSee(k) { const a = NAVAREA[k]; return !a || a.some(x => can(x, 1)); }
+  function canEdit(k) { const a = NAVAREA[k]; return !a || a.some(x => can(x, 2)); }
   let notifyFn = m => console.warn(m);
   const notify = m => notifyFn(m);
   async function signOut() { try { await sb.auth.signOut(); } catch (e) { } location.reload(); }
@@ -263,7 +264,7 @@ window.CrewData = (function () {
     save,
     onChange: f => listeners.push(f),
     onError: f => { notifyFn = f; },
-    can, canSee, signOut,
+    can, canSee, canEdit, signOut,
     me: () => me,
     mfaOff: () => mfaOff
   };

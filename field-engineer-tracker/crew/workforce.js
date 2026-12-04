@@ -21,13 +21,24 @@ window.CrewWorkforce = function (api) {
   const TYPE = Object.fromEntries(TYPES);
   const CLUSTERS = [['10', 'Hamburg'], ['11', 'Berlin'], ['12', 'Cologne'], ['13', 'Frankfurt'], ['14', 'Munich'], ['CH02', 'Nuremberg']];
   const CL = Object.fromEntries(CLUSTERS);
-  const clLabel = c => c ? 'C' + c + ' ' + (CL[c] || '') : 'No cluster';
-  const NEEDS = { '10': ['Cisco R&S', 'Fibre', 'Wi-Fi survey'], '11': ['Rack & stack', 'Data centre', 'Cisco R&S'], '12': ['Cisco R&S', 'Fibre', 'Structured cabling', 'Meraki', 'Data centre'], '13': ['Data centre', 'Server build', 'Cisco R&S'], '14': ['Wi-Fi survey', 'Structured cabling', 'Fibre'], 'CH02': ['Structured cabling', 'Hardware swap'] };
-  const SKILLS = ['Cisco R&S', 'Meraki', 'Fibre', 'Structured cabling', 'Rack & stack', 'Data centre', 'Wi-Fi survey', 'Server build', 'Hardware swap', 'Desktop / EUC'];
-  const STAGES = [['lead', 'Lead'], ['cv', 'CV in'], ['screened', 'Screened'], ['interview', 'Interview'], ['shortlist', 'Shortlist'], ['selected', 'Selected']];
+  const cn = c => /^C/.test(c) ? c : 'C' + c;
+  const clLabel = c => c ? cn(c) + ' ' + (CL[c] || '') : 'No cluster';
+  const NEEDS = { '10': ['Cisco R&S', 'Fibre', 'Wi-Fi survey', 'Ekahau certified'], '11': ['Rack & stack', 'Data centre', 'Cisco R&S'], '12': ['Cisco R&S', 'Fibre', 'Structured cabling', 'Meraki', 'Data centre'], '13': ['Data centre', 'Server build', 'Cisco R&S'], '14': ['Wi-Fi survey', 'Ekahau certified', 'Structured cabling', 'Fibre'], 'CH02': ['Structured cabling', 'Hardware swap'] };
+  const SKILLS = ['Cisco R&S', 'Meraki', 'Fibre', 'Structured cabling', 'Rack & stack', 'Data centre', 'Wi-Fi survey', 'Ekahau certified', 'AP-on-a-stick survey', 'AP mounting and drilling', 'Server build', 'Hardware swap', 'Desktop / EUC'];
+  const STAGES = [['lead', 'Lead'], ['cv', 'CV in'], ['screened', 'Screened'], ['interview', 'Interview'], ['shortlist', 'Shortlist'], ['client', 'Client interview'], ['selected', 'Selected']];
   const STAGE = Object.fromEntries(STAGES);
-  const CHECKS = [['skills', 'Core skills and certificates'], ['licence', 'Driving licence and car'], ['language', 'German B2+ and English B1+'], ['rtw', 'Right to work']];
-  const REJECT = ['Skills do not match', 'No driving licence', 'Language level too low', 'Rate too high', 'Not available', 'Failed interview', 'Candidate withdrew'];
+  // must-haves; the language rule is for the country the cluster is in (Germany for now)
+  const LOCAL = { lang: 'German', min: 'B2', en: 'B1' };
+  const CHECKS = [['skills', 'Core skills and certificates'], ['height', 'Working at height certificate'], ['hs', 'Site health and safety training'], ['licence', 'Driving licence and car'], ['language', LOCAL.lang + ' ' + LOCAL.min + '+ and English ' + LOCAL.en + '+'], ['rtw', 'Right to work']];
+  const CHIP = { skills: 'Skills', height: 'Working at height', hs: 'Health and safety', licence: 'Licence', language: 'Language', rtw: 'Right to work' };
+  const KIT = [['laptop', 'Own laptop with console cable'], ['printer', 'Label printer'], ['hotspot', 'Mobile hotspot'], ['ppe', 'PPE: boots, hi-vis, helmet, gloves'], ['tools', 'Toolkit']];
+  const LANGS = ['German', 'English', 'Dutch', 'French', 'Polish', 'Spanish', 'Italian', 'Turkish', 'Arabic', 'Hindi', 'Other'];
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const SOURCES = ['LinkedIn', 'Job board', 'Referral', 'Agency / partner', 'CV sent directly', 'Talent pool', 'Other'];
+  // day-rate ceilings per employment type, used when the rate card has none (Commercials › Rate cards can override)
+  const DAYCAP = { contractor: 350, agency: 380, adhoc: 300, retainer: 320 };
+  const KEEP_M = 6; // months to keep a rejected or parked candidate's data without fresh consent
+  const REJECT = ['Skills do not match', 'No driving licence', 'Language level too low', 'Rate too high', 'Missing kit', 'Not available', 'Failed interview', 'Failed client interview', 'Candidate withdrew'];
   const OFF_REASONS = ['Resigned', 'Contract ended', 'Performance', 'Moved away', 'Not enough work in cluster', 'Retired'];
   const SCORECARD = [['tech', 'Technical'], ['comms', 'Communication'], ['conduct', 'Customer conduct'], ['rel', 'Reliability']];
 
@@ -88,7 +99,8 @@ window.CrewWorkforce = function (api) {
     let n = 0;
     const P = (name, city, cluster, type, stage, o = {}) => Object.assign({
       id: 'p' + (++n), name, city, cluster, type, stage, skills: [], de: 'B2', en: 'B2', licence: 'B · own car', travel: 80, rate: '',
-      src: 'LinkedIn', added: iso(-10), checks: {}, interview: null, notes: '', log: [{ d: iso(-10), t: 'Added from LinkedIn' }], ob: null, eng: null, off: null
+      src: 'LinkedIn', added: iso(-10), checks: {}, interview: null, notes: '', log: [{ d: iso(-10), t: 'Added from LinkedIn' }], ob: null, eng: null, off: null,
+      gdpr: { consent: iso(-10), how: 'LinkedIn message' }, kit: ['onboarding', 'active', 'offboarding'].includes(stage) ? { laptop: true, printer: true, hotspot: true, ppe: true, tools: true } : {}
     }, o);
     const eng = (since, jobs, ontime, ftf, rating, ppe, report, x = {}) => Object.assign({
       since, jobs, ontime, ftf, rating, ppe, report, paused: false, review: '',
@@ -97,18 +109,18 @@ window.CrewWorkforce = function (api) {
       briefs: [{ t: 'New escalation process', d: iso(-2), ack: true }],
       recent: [{ id: '#48213', s: 5, n: '' }, { id: '#48166', s: 4, n: 'late 6 min' }, { id: '#48102', s: 5, n: '' }]
     }, x);
-    const pass = { skills: 'pass', licence: 'pass', language: 'pass', rtw: 'pass' };
+    const pass = { skills: 'pass', height: 'pass', hs: 'pass', licence: 'pass', language: 'pass', rtw: 'pass' };
     const people = [
       P('Jonas Richter', 'Hamburg', '10', 'contractor', 'lead', { skills: ['Fibre'] }),
       P('Ayşe Demir', 'Berlin', '11', 'parttime', 'lead', { skills: ['Rack & stack', 'Desktop / EUC'] }),
-      P('Piotr Nowak', 'Leipzig', '11', 'contractor', 'lead', { skills: ['Structured cabling'], de: 'B1' }),
-      P('Mia Schulz', 'Munich', '14', 'fixedterm', 'cv', { skills: ['Wi-Fi survey', 'Fibre'], src: 'CV' }),
-      P('Felix Bauer', 'Essen', '12', 'contractor', 'cv', { skills: ['Cisco R&S', 'Structured cabling'], src: 'CV' }),
-      P('Lars Engel', 'Hamburg', '10', 'agency', 'screened', { skills: ['Cisco R&S', 'Fibre'], checks: { skills: 'pass', licence: 'pass', language: 'pass', rtw: 'check' } }),
+      P('Piotr Nowak', 'Leipzig', '11', 'contractor', 'lead', { skills: ['Structured cabling'], de: 'B1', langs: [{ l: 'Polish', lv: 'C2' }, { l: 'German', lv: 'B1' }, { l: 'English', lv: 'B2' }] }),
+      P('Mia Schulz', 'Munich', '14', 'fixedterm', 'cv', { skills: ['Wi-Fi survey', 'Ekahau certified', 'Fibre'], src: 'Job board', gdpr: { consent: iso(-4), how: 'Online form' } }),
+      P('Felix Bauer', 'Essen', '12', 'contractor', 'cv', { skills: ['Cisco R&S', 'Structured cabling'], src: 'CV sent directly', rate: '390', gdpr: { consent: iso(-6), how: 'Email' } }),
+      P('Lars Engel', 'Hamburg', '10', 'agency', 'screened', { skills: ['Cisco R&S', 'Fibre'], src: 'Agency / partner', agency: 'Demo Staffing Partner', checks: { skills: 'pass', height: 'pass', hs: 'check', licence: 'pass', language: 'pass', rtw: 'check' }, kit: { laptop: true, hotspot: true, ppe: true, tools: true }, gdpr: { consent: iso(-9), how: 'Agency on the candidate’s behalf' } }),
       P('Omar Khan', 'Mainz', '13', 'contractor', 'screened', { skills: ['Data centre', 'Server build'], licence: '', de: 'B2', checks: { skills: 'pass', licence: 'check', language: 'pass', rtw: 'pass' } }),
       P('Sara Petrović', 'Darmstadt', '13', 'fixedterm', 'interview', { skills: ['Data centre', 'Cisco R&S'], checks: pass, interview: { when: workday(1) + 'T10:00', score: {} } }),
-      P('Daniel Fischer', 'Augsburg', '14', 'contractor', 'shortlist', { skills: ['Wi-Fi survey', 'Structured cabling', 'Fibre'], checks: pass, interview: { when: iso(-3) + 'T14:00', score: { tech: 5, comms: 4, conduct: 5, rel: 4 } }, rate: '310' }),
-      P('Hannah Vogel', 'Bonn', '12', 'retainer', 'shortlist', { skills: ['Cisco R&S', 'Meraki'], checks: pass, interview: { when: iso(-2) + 'T11:00', score: { tech: 4, comms: 5, conduct: 4, rel: 4 } } }),
+      P('Daniel Fischer', 'Augsburg', '14', 'contractor', 'shortlist', { skills: ['Wi-Fi survey', 'Ekahau certified', 'Structured cabling', 'Fibre'], checks: pass, kit: { laptop: true, hotspot: true, ppe: true, tools: true }, interview: { when: iso(-3) + 'T14:00', score: { tech: 5, comms: 4, conduct: 5, rel: 4 } }, rate: '310' }),
+      P('Hannah Vogel', 'Bonn', '12', 'retainer', 'client', { skills: ['Cisco R&S', 'Meraki'], checks: pass, rate: '300', src: 'Referral', kit: { laptop: true, printer: true, hotspot: true, ppe: true, tools: true }, interview: { when: iso(-4) + 'T11:00', score: { tech: 4, comms: 5, conduct: 4, rel: 4 } }, client: { when: workday(1) + 'T15:00', who: 'Client network lead (demo)', out: 'pending', fb: '' } }),
       P('Nina Weber', 'Potsdam', '11', 'permanent', 'onboarding', { skills: ['Rack & stack', 'Data centre'], checks: pass, ob: { start: iso(-3), done: {} } }),
       P('Emre Aydın', 'Ingolstadt', '14', 'contractor', 'onboarding', { skills: ['Structured cabling', 'Hardware swap'], checks: pass, ob: { start: iso(-1), done: {} } }),
       P('Clara Neumann', 'Wiesbaden', '13', 'fixedterm', 'onboarding', { skills: ['Server build', 'Data centre'], checks: pass, ob: { start: iso(-8), done: {} } }),
@@ -123,8 +135,8 @@ window.CrewWorkforce = function (api) {
       P('David Okafor', 'Nuremberg', 'CH02', 'adhoc', 'active', { skills: ['Hardware swap', 'Desktop / EUC'], checks: pass, rate: '260', eng: eng(iso(-60), 4, 100, 100, 5, 100, 86) }),
       P('Aylin Kaya', 'Dortmund', '12', 'agency', 'active', { skills: ['Structured cabling', 'Fibre'], checks: pass, eng: eng(iso(-150), 35, 76, 72, 3.9, 80, 70, { certs: [{ n: 'Criminal record certificate', exp: iso(-3) }, { n: 'Annual safety instruction', exp: iso(120) }] }) }),
       P('Jan Krüger', 'Bremen', '10', 'parttime', 'offboarding', { skills: ['Desktop / EUC'], checks: pass, eng: eng(iso(-700), 112, 89, 82, 4.4, 94, 83), off: { reason: 'Moved away', start: iso(-2), done: { 'acc.portal': true }, rehire: true } }),
-      P('Mark Peters', 'Mannheim', '13', 'contractor', 'rejected', { skills: ['Hardware swap'], reject: 'Rate too high' }),
-      P('Eva Lang', 'Lübeck', '10', 'adhoc', 'hold', { skills: ['Fibre'], notes: 'Available from February.' })
+      P('Mark Peters', 'Mannheim', '13', 'contractor', 'rejected', { skills: ['Hardware swap'], reject: 'Rate too high', gdpr: { consent: iso(-200), how: 'Email', keep: iso(-4) } }),
+      P('Eva Lang', 'Lübeck', '10', 'adhoc', 'hold', { skills: ['Fibre'], notes: 'Available from February.', gdpr: { consent: iso(-40), how: 'Phone (noted)', keep: iso(140) } })
     ];
     // onboarding progress
     const fill = (p, upto) => { allItems(p.type).slice(0, upto).forEach(i => p.ob.done[i.id] = true); };
@@ -147,8 +159,27 @@ window.CrewWorkforce = function (api) {
     const need = NEEDS[p.cluster] || [];
     const sk = need.length ? need.filter(x => p.skills.includes(x)).length / need.length : .5;
     const c = CHECKS.reduce((a, [k]) => a + (p.checks[k] === 'pass' ? 1 : p.checks[k] === 'check' ? .5 : 0), 0) / CHECKS.length;
-    return Math.round(100 * (.6 * sk + .4 * c));
+    return Math.round(100 * (.55 * sk + .3 * c + .15 * kitN(p) / KIT.length));
   };
+  const mcls = m => m >= 75 ? 'ok' : m >= 50 ? 'warn' : 'bad';
+  const kitN = p => KIT.filter(([k]) => p.kit && p.kit[k]).length;
+  // languages: a list of { l, lv }; older records only have German (de) and English (en)
+  const langs = p => p.langs || [p.de && { l: 'German', lv: p.de }, p.en && { l: 'English', lv: p.en }].filter(Boolean);
+  const lvN = v => LEVELS.indexOf(v);
+  const langOk = p => { const L = langs(p), lo = L.find(x => x.l === LOCAL.lang), en = L.find(x => x.l === 'English'); return !!(lo && en && lvN(lo.lv) >= lvN(LOCAL.min) && lvN(en.lv) >= lvN(LOCAL.en)); };
+  const langTxt = p => langs(p).map(x => x.l + ' ' + x.lv).join(' · ');
+  const setLangs = (p, L) => { p.langs = L; const g = L.find(x => x.l === 'German'), e = L.find(x => x.l === 'English'); p.de = g ? g.lv : ''; p.en = e ? e.lv : ''; };
+  // rate check against the rate card (day-rate ceiling per employment type)
+  const salaried = t => ['permanent', 'parttime', 'fixedterm'].includes(t);
+  const rateCap = t => { const g = S().gov; return (g && g.pay && g.pay[t] && g.pay[t].day) || DAYCAP[t] || 0; };
+  const rateNum = p => parseFloat(String(p.rate || '').replace(/[^\d.]/g, '')) || 0;
+  const rateSt = p => { if (salaried(p.type)) return null; const cap = rateCap(p.type), n = rateNum(p); if (!cap || !n) return null; return n > cap ? ['bad', '€' + (n - cap) + ' above the rate card (€' + cap + ' a day for ' + TYPE[p.type] + ')'] : n > cap * .95 ? ['warn', 'Close to the rate card limit (€' + cap + ' a day)'] : ['ok', 'Within the rate card (€' + cap + ' a day for ' + TYPE[p.type] + ')']; };
+  // GDPR: candidates' data is kept until a date, then deleted
+  const addM = (d, m) => { const x = new Date(d + 'T12:00:00'); x.setMonth(x.getMonth() + m); return x.toISOString().slice(0, 10); };
+  const CAND = ['lead', 'cv', 'screened', 'interview', 'shortlist', 'client', 'hold', 'rejected'];
+  const keepTill = p => (p.gdpr && p.gdpr.keep) || (p.gdpr && p.gdpr.consent ? addM(p.gdpr.consent, 12) : (p.added ? addM(p.added, 12) : null));
+  const gdprDue = p => CAND.includes(p.stage) && !!keepTill(p) && keepTill(p) <= iso(0);
+  const norm = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
 
   /* ---------- shared CSS ---------- */
   const css = document.createElement('style');
@@ -160,7 +191,18 @@ window.CrewWorkforce = function (api) {
   .inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(94,104,170,.15)}
   .field{display:flex;flex-direction:column;gap:5px;font-size:13px}.field>span{font-weight:600}
   .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .board{display:grid;grid-template-columns:repeat(6,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px;align-items:start}
+  .board{display:grid;grid-template-columns:repeat(7,minmax(160px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+  .ccard .mt{margin-left:auto;font-size:10.5px;padding:2px 7px}
+  .stabs,.fbtn{display:none}
+  .scrollhint{display:none;text-align:right}
+  @media (max-width:1400px) and (min-width:861px){.scrollhint{display:block}}
+  @media (max-width:860px){
+    .rtools .fbtn{display:inline-flex}.rtools .fsel{display:none}.rtools.open .fsel{display:block;flex:1 1 100%}.rtools.open .fsel .inp{width:100%}
+    .stabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+    .stabs button{flex:none;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:var(--r-pill);padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center}
+    .stabs button.on{background:var(--slate);border-color:var(--slate);color:#fff}.stabs button.on .pill-n{color:var(--slate-text)}
+    .board{grid-template-columns:1fr;overflow:visible}.board .colm:not(.on){display:none}.board .colm h3{display:none}
+  }
   .colm{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:180px;transition:background .15s,border-color .15s}
   .colm.over{background:var(--blue-50);border-color:var(--accent-text)}
   .colm h3{font-size:13px;font-weight:600;margin:2px 4px 4px;display:flex;justify-content:space-between;align-items:center}
@@ -213,61 +255,85 @@ window.CrewWorkforce = function (api) {
   document.head.appendChild(css);
 
   /* ================= RECRUITMENT ================= */
-  const rf = { q: '', cluster: '', type: '', skill: '' };
-  function viewRecruitment() {
+  const rf = { q: '', cluster: '', type: '', skill: '', stage: 'lead', open: false };
+  function viewRecruitment(arg) {
+    const m0 = /cluster=([\w-]+)/.exec(arg || '');
+    if (m0) { rf.cluster = CL[m0[1]] ? m0[1] : ''; api.replace('#/recruitment'); }
     const all = people();
     const rec = all.filter(p => STAGE[p.stage] || p.stage === 'onboarding');
     const f = p => (!rf.q || (p.name + ' ' + p.city).toLowerCase().includes(rf.q.toLowerCase())) && (!rf.cluster || p.cluster === rf.cluster) && (!rf.type || p.type === rf.type) && (!rf.skill || p.skills.includes(rf.skill));
     const col = st => rec.filter(p => (st === 'selected' ? p.stage === 'onboarding' && obPct(p) < 100 : p.stage === st) && f(p));
-    const held = all.filter(p => p.stage === 'hold').length, rej = all.filter(p => p.stage === 'rejected').length;
+    const held = all.filter(p => p.stage === 'hold').length, rej = all.filter(p => p.stage === 'rejected').length, due = all.filter(gdprDue).length;
+    const nf = ['cluster', 'type', 'skill'].filter(k => rf[k]).length;
     $('view').innerHTML = `
     <div class="ptitle"><div><div class="sub">Workforce</div><h1 class="h1">Recruitment</h1></div>
-      <div class="row" style="flex-wrap:wrap"><button class="btn sec sm" data-a="parked"><i data-lucide="archive"></i>On hold ${held} · Rejected ${rej}</button><button class="btn pri" data-a="add"><i data-lucide="user-plus"></i>Add candidates</button></div></div>
-    <div class="toolbar">
-      <input class="inp" type="search" placeholder="Search name or city" value="${esc(rf.q)}" data-f="q" aria-label="Search candidates" style="min-width:200px">
-      ${sel('cluster', [['', 'All clusters'], ...CLUSTERS.map(([c, h]) => [c, 'C' + c + ' ' + h])], rf.cluster, 'data-f="cluster" aria-label="Cluster"')}
-      ${sel('type', [['', 'All employment types'], ...TYPES], rf.type, 'data-f="type" aria-label="Employment type"')}
-      ${sel('skill', [['', 'All skills'], ...SKILLS.map(s => [s, s])], rf.skill, 'data-f="skill" aria-label="Skill"')}
+      <div class="row" style="flex-wrap:wrap"><button class="btn sec sm" data-a="parked" data-ro-ok><i data-lucide="archive"></i>On hold ${held} · Rejected ${rej}</button><button class="btn pri" data-a="add"><i data-lucide="user-plus"></i>Add candidates</button></div></div>
+    ${due ? `<div class="alert warn"><i data-lucide="shield-alert"></i><div><b>${due} candidate${due === 1 ? ' is' : 's are'} past the keep-until date.</b> Delete their personal data or record fresh consent. <a href="#" data-a="parked">Review</a></div></div>` : ''}
+    ${rf.cluster ? `<div class="alert info"><i data-lucide="filter"></i><div>Showing ${clLabel(rf.cluster)} only. <a href="#" data-a="clearcl">Show all clusters</a></div></div>` : ''}
+    <div class="toolbar rtools ${rf.open ? 'open' : ''}">
+      <input class="inp" type="search" placeholder="Search name or city" value="${esc(rf.q)}" data-f="q" aria-label="Search candidates" style="min-width:200px;flex:1 1 200px">
+      <button class="btn sec sm fbtn" data-a="filters" data-ro-ok aria-expanded="${rf.open}"><i data-lucide="sliders-horizontal"></i>Filters${nf ? ' · ' + nf : ''}</button>
+      <span class="fsel">${sel('cluster', [['', 'All clusters'], ...CLUSTERS.map(([c, h]) => [c, cn(c) + ' ' + h])], rf.cluster, 'data-f="cluster" aria-label="Cluster"')}</span>
+      <span class="fsel">${sel('type', [['', 'All employment types'], ...TYPES], rf.type, 'data-f="type" aria-label="Employment type"')}</span>
+      <span class="fsel">${sel('skill', [['', 'All skills'], ...SKILLS.map(s => [s, s])], rf.skill, 'data-f="skill" aria-label="Skill"')}</span>
       <span class="sub hide-sm" style="margin-left:auto">Drag a card to move it, or open it to screen.</span>
     </div>
+    <div class="stabs" role="tablist" aria-label="Stages">${STAGES.map(([k, l]) => `<button role="tab" data-stage="${k}" class="${rf.stage === k ? 'on' : ''}" aria-selected="${rf.stage === k}">${l} <span class="pill-n">${col(k).length}</span></button>`).join('')}</div>
     <div class="board">${STAGES.map(([k, l]) => {
       const list = col(k);
-      return `<section class="colm" data-col="${k}" aria-label="${l}"><h3>${l}<span class="pill-n">${list.length}</span></h3>${list.map(card).join('') || `<div class="sub" style="padding:8px 4px">${k === 'lead' ? 'Add candidates to start.' : 'None'}</div>`}</section>`;
-    }).join('')}</div>`;
+      return `<section class="colm ${rf.stage === k ? 'on' : ''}" data-col="${k}" aria-label="${l}"><h3>${l}<span class="pill-n">${list.length}</span></h3>${list.map(card).join('') || `<div class="sub" style="padding:8px 4px">${k === 'lead' ? 'Add candidates to start.' : 'None'}</div>`}</section>`;
+    }).join('')}</div>
+    <div class="sub scrollhint">Scroll sideways for more stages →</div>`;
     const v = $('view');
     v.oninput = e => { const t = e.target.closest('[data-f]'); if (!t) return; rf[t.dataset.f] = t.value; if (t.dataset.f === 'q') { clearTimeout(v._t); v._t = setTimeout(() => { viewRecruitment(); const i = v.querySelector('[data-f=q]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 200); } else viewRecruitment(); };
     v.onclick = e => {
+      const st = e.target.closest('[data-stage]'); if (st) { rf.stage = st.dataset.stage; viewRecruitment(); return; }
       const c = e.target.closest('[data-p]'); if (c) { const p = byId(c.dataset.p); p.stage === 'onboarding' ? go('#/onboarding') : openCandidate(p.id); return; }
       const a = e.target.closest('[data-a]'); if (!a) return;
+      e.preventDefault();
       if (a.dataset.a === 'add') openAdd();
       if (a.dataset.a === 'parked') openParked();
+      if (a.dataset.a === 'filters') { rf.open = !rf.open; viewRecruitment(); }
+      if (a.dataset.a === 'clearcl') { rf.cluster = ''; viewRecruitment(); }
     };
     // drag and drop
     v.ondragstart = e => { const c = e.target.closest('[data-p]'); if (c) { e.dataTransfer.setData('text/plain', c.dataset.p); e.dataTransfer.effectAllowed = 'move'; } };
     v.ondragover = e => { const c = e.target.closest('[data-col]'); if (c) { e.preventDefault(); v.querySelectorAll('.colm.over').forEach(x => x !== c && x.classList.remove('over')); c.classList.add('over'); } };
     v.ondragleave = e => { const c = e.target.closest('[data-col]'); if (c && !c.contains(e.relatedTarget)) c.classList.remove('over'); };
-    v.ondrop = e => { const c = e.target.closest('[data-col]'); if (!c) return; e.preventDefault(); const p = byId(e.dataTransfer.getData('text/plain')); if (p) moveStage(p, c.dataset.col); };
+    v.ondrop = e => { const c = e.target.closest('[data-col]'); if (!c) return; e.preventDefault(); c.classList.remove('over'); const p = byId(e.dataTransfer.getData('text/plain')); if (p) moveStage(p, c.dataset.col); };
     icons();
   }
   function card(p) {
-    const chips = CHECKS.filter(([k]) => p.checks[k] && p.checks[k] !== 'pass').map(([k]) => `<span class="badge ${chk(p.checks[k])[0]}">${{ skills: 'Skills?', licence: 'Licence?', language: 'Language?', rtw: 'Right to work?' }[k]}</span>`).join('');
+    const chips = CHECKS.filter(([k]) => p.checks[k] && p.checks[k] !== 'pass').map(([k]) => `<span class="badge ${chk(p.checks[k])[0]}">${CHIP[k]}: ${p.checks[k] === 'fail' ? 'failed' : 'to check'}</span>`).join('');
+    const late = !['lead', 'cv', 'onboarding'].includes(p.stage);
+    const kit = late && kitN(p) < KIT.length ? `<span class="badge warn">Kit ${kitN(p)} of ${KIT.length}</span>` : '';
+    const r = rateSt(p), rate = r && r[0] === 'bad' ? '<span class="badge bad">Rate above card</span>' : '';
     const extra = p.stage === 'interview' && p.interview ? `<span class="badge info"><i data-lucide="calendar"></i>${new Date(p.interview.when).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>`
       : p.stage === 'shortlist' && p.interview ? `<span class="badge ok">Score ${ivScore(p).toFixed(1)}</span>`
+      : p.stage === 'client' ? clientBadge(p)
       : p.stage === 'onboarding' ? `<span class="badge info"><i data-lucide="arrow-right"></i>Onboarding ${obPct(p)}%</span>` : '';
-    return `<button class="ccard" draggable="${p.stage !== 'onboarding'}" data-p="${p.id}" aria-label="Open ${esc(p.name)}">
+    const m = match(p);
+    return `<button class="ccard" draggable="${p.stage !== 'onboarding'}" data-p="${p.id}" aria-label="Open ${esc(p.name)}, match ${m}%">
       <span class="nm"><span class="av s ${avc(p.name)}">${initials(p.name)}</span>${esc(p.name)}</span>
       <span class="sub">${esc(p.city)} · ${clLabel(p.cluster)}</span>
-      <span class="mini"><span class="badge neu">${esc(TYPE[p.type].replace(' (freelance)', '').replace('Via agency / partner', 'Agency'))}</span>${p.skills.slice(0, 2).map(s => `<span class="badge info">${esc(s)}</span>`).join('')}${chips}${extra}</span></button>`;
+      <span class="mini">${p.stage !== 'onboarding' ? `<span class="badge ${mcls(m)}" title="Match for ${clLabel(p.cluster)}">Match ${m}%</span>` : ''}<span class="badge neu">${esc(TYPE[p.type].replace(' (freelance)', '').replace('Via agency / partner', 'Agency'))}</span>${p.skills.slice(0, 2).map(s => `<span class="badge info">${esc(s)}</span>`).join('')}${chips}${kit}${rate}${extra}</span></button>`;
   }
+  const clientBadge = p => { const c = p.client || {}; return c.out === 'pass' ? '<span class="badge ok">Client: passed</span>' : c.out === 'fail' ? '<span class="badge bad">Client: not passed</span>' : c.when ? `<span class="badge info"><i data-lucide="calendar"></i>Client ${new Date(c.when).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : '<span class="badge warn">Client: to book</span>'; };
   const ivScore = p => { const v = Object.values(p.interview?.score || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
 
   function moveStage(p, st, quiet) {
     if (p.stage === st) return;
+    if (st === 'selected' && !(p.client && p.client.out === 'pass')) { toast('The client interviews engineers before they are selected. Move ' + p.name + ' to Client interview and record a pass first.'); return; }
     const prev = JSON.parse(JSON.stringify(p));
     if (st === 'selected') { p.stage = 'onboarding'; p.ob = p.ob || { start: iso(0), done: {} }; log(p, 'Selected · onboarding started (' + TYPE[p.type] + ' checklist)'); }
-    else { p.stage = st; log(p, 'Moved to ' + (STAGE[st] || st)); if (st === 'interview' && !p.interview) p.interview = { when: workday(2) + 'T10:00', score: {} }; }
+    else {
+      p.stage = st; log(p, 'Moved to ' + (STAGE[st] || st));
+      if (st === 'interview' && !p.interview) p.interview = { when: workday(2) + 'T10:00', score: {} };
+      if (st === 'client' && !p.client) p.client = { when: workday(3) + 'T10:00', who: '', out: 'pending', fb: '' };
+      if (st === 'rejected' || st === 'hold') { p.gdpr = p.gdpr || {}; const k = addM(iso(0), KEEP_M); if (!p.gdpr.keep || p.gdpr.keep < k) p.gdpr.keep = k; }
+    }
     save(); refreshNav(); api.rerender();
-    if (!quiet) toast(st === 'selected' ? p.name + ' selected. Onboarding started with the ' + TYPE[p.type] + ' checklist.' : p.name + ' moved to ' + (STAGE[st] || st) + '.', () => { Object.assign(p, prev); save(); refreshNav(); api.rerender(); });
+    if (!quiet) toast(st === 'selected' ? p.name + ' selected. Onboarding started with the ' + TYPE[p.type] + ' checklist.' : p.name + ' moved to ' + (STAGE[st] || st) + '.', () => { Object.keys(p).forEach(k => delete p[k]); Object.assign(p, prev); save(); refreshNav(); api.rerender(); });
   }
 
   function openAdd() {
@@ -275,35 +341,64 @@ window.CrewWorkforce = function (api) {
       <div class="dbody">
         <label class="field"><span>LinkedIn links or names</span><textarea class="inp" id="addList" placeholder="https://www.linkedin.com/in/max-mustermann/&#10;Erika Musterfrau"></textarea></label>
         <div class="fgrid">
-          <label class="field"><span>Cluster</span>${sel('cluster', CLUSTERS.map(([c, h]) => [c, 'C' + c + ' ' + h]), '12', 'id="addCl"')}</label>
+          <label class="field"><span>Cluster</span>${sel('cluster', CLUSTERS.map(([c, h]) => [c, cn(c) + ' ' + h]), rf.cluster || '12', 'id="addCl"')}</label>
           <label class="field"><span>Employment type</span>${sel('type', TYPES, 'contractor', 'id="addTy"')}</label>
+          <label class="field"><span>Source</span>${sel('src', [['', 'LinkedIn for links, otherwise Other'], ...SOURCES.map(x => [x, x])], '', 'id="addSrc"')}</label>
+          <label class="field" id="addAgW" hidden><span>Agency or partner name</span><input class="inp" id="addAg" placeholder="Company name"></label>
         </div>
-        <div class="alert info"><i data-lucide="info"></i><div>CV upload and automatic parsing arrive with the production backend. In the demo, cards are created from links and names.</div></div>
+        <div id="addDup"></div>
+        <div class="alert info"><i data-lucide="info"></i><div>CV upload and automatic parsing arrive with the production backend. Record the candidate’s consent on their Screening tab once they reply.</div></div>
       </div>
       <div class="dfoot"><button class="btn sec" data-close>Cancel</button><button class="btn pri" id="addGo"><i data-lucide="user-plus"></i>Add to Lead</button></div>`, d => {
-      d.querySelector('#addGo').onclick = () => {
-        const lines = d.querySelector('#addList').value.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        if (!lines.length) { d.querySelector('#addList').focus(); toast('Paste at least one link or name.'); return; }
-        const cl = d.querySelector('#addCl').value, ty = d.querySelector('#addTy').value;
+      const srcSel = d.querySelector('#addSrc'), agW = d.querySelector('#addAgW');
+      srcSel.onchange = () => { agW.hidden = srcSel.value !== 'Agency / partner'; };
+      const parse = () => d.querySelector('#addList').value.split(/\n+/).map(s => s.trim()).filter(Boolean).map(l => {
+        const m = l.match(/linkedin\.com\/in\/([^/?#]+)/i);
+        if (m) return { li: m[1].toLowerCase(), src: 'LinkedIn', name: decodeURIComponent(m[1]).replace(/-[0-9a-f]{5,}$/i, '').split(/[-_]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ') };
+        return { li: '', src: 'Other', name: l };
+      }).filter(c => c.name);
+      const add = mode => {
+        let list = parse();
+        if (!list.length) { d.querySelector('#addList').focus(); toast('Paste at least one link or name.'); return; }
+        const seen = new Set(), dupOf = c => people().find(p => norm(p.name) === norm(c.name) || (c.li && p.li === c.li));
+        const dups = list.filter(c => { const k = c.li || norm(c.name), twice = seen.has(k); seen.add(k); c.dup = dupOf(c) || (twice ? { name: c.name, stage: 'this list' } : null); return c.dup; });
+        if (dups.length && !mode) {
+          d.querySelector('#addDup').innerHTML = `<div class="alert warn"><i data-lucide="copy"></i><div><b>${dups.length} may already be in Crew</b><ul style="margin:6px 0 8px 18px;padding:0">${dups.map(c => `<li>${esc(c.name)} · ${c.dup.stage === 'this list' ? 'twice in this list' : 'already ' + esc(STAGE[c.dup.stage] || c.dup.stage)}</li>`).join('')}</ul><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sec sm" data-dup="skip">Skip these, add the rest</button><button class="btn sec sm" data-dup="all">Add all anyway</button></div></div></div>`;
+          icons(); return;
+        }
+        if (mode === 'skip') list = list.filter(c => !c.dup);
+        const cl = d.querySelector('#addCl').value, ty = d.querySelector('#addTy').value, src0 = srcSel.value, ag = d.querySelector('#addAg').value.trim();
         let n = 0;
-        lines.forEach(l => {
-          let name = l, src = 'Manual';
-          const m = l.match(/linkedin\.com\/in\/([^/?#]+)/i);
-          if (m) { src = 'LinkedIn'; name = decodeURIComponent(m[1]).replace(/-[0-9a-f]{5,}$/i, '').split(/[-_]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' '); }
-          if (!name) return;
-          people().push({ id: 'p' + Date.now().toString(36) + (n++), name, city: CL[cl], cluster: cl, type: ty, stage: 'lead', skills: [], de: '', en: '', licence: '', travel: 80, rate: '', src, added: iso(0), checks: {}, interview: null, notes: '', log: [{ d: iso(0), t: 'Added from ' + src }], ob: null, eng: null, off: null });
+        list.forEach(c => {
+          const src = src0 || c.src;
+          people().push({ id: 'p' + Date.now().toString(36) + (n++), name: c.name, li: c.li, city: CL[cl], cluster: cl, type: ty, stage: 'lead', skills: [], langs: [], de: '', en: '', licence: '', travel: 80, rate: '', src, agency: src === 'Agency / partner' ? ag : '', added: iso(0), checks: {}, kit: {}, gdpr: {}, interview: null, notes: '', log: [{ d: iso(0), t: 'Added from ' + src + (src === 'Agency / partner' && ag ? ' (' + ag + ')' : '') }], ob: null, eng: null, off: null });
         });
-        save(); closeDrawer(); refreshNav(); api.rerender(); toast(n + ' candidate' + (n === 1 ? '' : 's') + ' added to Lead.');
+        save(); closeDrawer(); rf.stage = 'lead'; refreshNav(); api.rerender(); toast(n ? n + ' candidate' + (n === 1 ? '' : 's') + ' added to Lead.' : 'Nothing added.');
       };
+      d.querySelector('#addGo').onclick = () => add('');
+      d.querySelector('#addList').oninput = () => { d.querySelector('#addDup').innerHTML = ''; };
+      d.onclick = e => { const b = e.target.closest('[data-dup]'); if (b) add(b.dataset.dup); };
       setTimeout(() => d.querySelector('#addList').focus(), 50);
     });
   }
 
+  function eraseData(p, then) {
+    const i = people().indexOf(p); if (i < 0) return;
+    const prev = JSON.parse(JSON.stringify(p));
+    people().splice(i, 1); save(); refreshNav(); api.rerender(); if (then) then();
+    toast('Personal data for ' + p.name + ' deleted.', () => { people().splice(i, 0, prev); save(); refreshNav(); api.rerender(); if (then) then(); });
+  }
+
   function openParked() {
-    const list = people().filter(p => p.stage === 'hold' || p.stage === 'rejected');
-    openDrawer(`<div class="dhead"><button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button><div class="sl" style="color:var(--slate-text)">Recruitment</div><div class="h1" style="color:#fff;font-size:24px">On hold and rejected</div></div>
-      <div class="dbody">${list.length ? list.map(p => `<div class="crow"><span class="av s ${avc(p.name)}">${initials(p.name)}</span><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.stage === 'hold' ? 'On hold' + (p.notes ? ' · ' + esc(p.notes) : '') : 'Rejected · ' + esc(p.reject || '')}</div></div><button class="btn sec sm" data-back="${p.id}">Back to Lead</button></div>`).join('') : '<div class="empty"><b>Nobody parked</b></div>'}</div>`, d => {
-      d.onclick = e => { const b = e.target.closest('[data-back]'); if (!b) return; const p = byId(b.dataset.back); p.stage = 'lead'; delete p.reject; log(p, 'Back to Lead'); save(); closeDrawer(); api.rerender(); toast(p.name + ' is back in Lead.'); };
+    const list = people().filter(p => p.stage === 'hold' || p.stage === 'rejected' || gdprDue(p)).sort((a, b) => gdprDue(b) - gdprDue(a));
+    openDrawer(`<div class="dhead"><button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button><div class="sl" style="color:var(--slate-text)">Recruitment</div><div class="h1" style="color:#fff;font-size:24px">On hold and rejected</div><div class="sub">Rejected and parked candidates are kept for ${KEEP_M} months, then their personal data is deleted unless they agree to stay in the talent pool.</div></div>
+      <div class="dbody">${list.length ? list.map(p => { const due = gdprDue(p); return `<div class="crow" style="flex-wrap:wrap"><span class="av s ${avc(p.name)}">${initials(p.name)}</span><div class="grow" style="min-width:160px"><b>${esc(p.name)}</b><div class="sub">${p.stage === 'hold' ? 'On hold' + (p.notes ? ' · ' + esc(p.notes) : '') : p.stage === 'rejected' ? 'Rejected · ' + esc(p.reject || '') : esc(STAGE[p.stage] || p.stage)}</div><div class="mini" style="margin-top:4px">${due ? `<span class="badge bad">Delete due since ${fmtD(keepTill(p))}</span>` : keepTill(p) ? `<span class="badge neu">Keep until ${fmtD(keepTill(p))}</span>` : ''}</div></div>
+        <div class="row" style="gap:6px">${due ? `<button class="btn sec sm" data-keep="${p.id}">Consent renewed</button><button class="btn bad sm" data-erase="${p.id}">Delete data</button>` : `<button class="btn sec sm" data-back="${p.id}">Back to Lead</button>`}</div></div>`; }).join('') : '<div class="empty"><b>Nobody parked</b></div>'}</div>`, d => {
+      d.onclick = e => {
+        const k = e.target.closest('[data-keep]'); if (k) { const p = byId(k.dataset.keep); p.gdpr = Object.assign(p.gdpr || {}, { consent: iso(0), keep: addM(iso(0), 12) }); log(p, 'Consent renewed · keep until ' + fmtD(p.gdpr.keep)); save(); api.rerender(); openParked(); toast('Consent recorded. ' + p.name + ' is kept until ' + fmtD(p.gdpr.keep) + '.'); return; }
+        const x = e.target.closest('[data-erase]'); if (x) { if (x.dataset.sure) eraseData(byId(x.dataset.erase), openParked); else { x.dataset.sure = 1; x.textContent = 'Click again to delete'; } return; }
+        const b = e.target.closest('[data-back]'); if (!b) return; const p = byId(b.dataset.back); p.stage = 'lead'; delete p.reject; log(p, 'Back to Lead'); save(); closeDrawer(); api.rerender(); toast(p.name + ' is back in Lead.');
+      };
     });
   }
 
@@ -315,25 +410,42 @@ window.CrewWorkforce = function (api) {
       cv: `<button class="btn pri" data-mv="screened">Mark screened</button>`,
       screened: `<button class="btn pri" data-tab2="interview"><i data-lucide="calendar-plus"></i>Book interview</button>`,
       interview: `<button class="btn pri" data-mv="shortlist" ${ivScore(p) ? '' : 'disabled title="Score the interview first"'}>Shortlist</button>`,
-      shortlist: `<button class="btn ok" data-mv="selected"><i data-lucide="arrow-right"></i>Select · start onboarding</button>`
+      shortlist: `<button class="btn pri" data-tab2="client"><i data-lucide="calendar-plus"></i>Book client interview</button>`,
+      client: `<button class="btn ok" data-mv="selected" ${p.client && p.client.out === 'pass' ? '' : 'disabled title="Record a passed client interview first"'}><i data-lucide="arrow-right"></i>Select · start onboarding</button>`
     }[p.stage] || '';
+    const L = langs(p), r = rateSt(p), g = p.gdpr || {}, due = gdprDue(p), c = p.client || {};
     const body = {
       screening: `
-        <div class="crow" style="gap:14px"><div class="grow"><b>Match for ${clLabel(p.cluster)}</b><div class="sub">${(NEEDS[p.cluster] || []).filter(x => p.skills.includes(x)).length} of ${(NEEDS[p.cluster] || []).length} skills the cluster needs</div></div><b style="font-size:24px;color:${m >= 75 ? 'var(--green-ink)' : m >= 50 ? 'var(--amber-ink)' : 'var(--red-ink)'}">${m}%</b></div>
-        <div class="sl">Must have · tap to change</div>
-        ${CHECKS.map(([k, l]) => { const [c, ic, t] = chk(p.checks[k]); return `<div class="crow"><span class="lbl">${l}</span><button class="badge ${c} st" data-ck="${k}" aria-label="${l}: ${t}. Change"><i data-lucide="${ic}"></i>${t}</button></div>`; }).join('')}
+        <div class="crow" style="gap:14px"><div class="grow"><b>Match for ${clLabel(p.cluster)}</b><div class="sub">${(NEEDS[p.cluster] || []).filter(x => p.skills.includes(x)).length} of ${(NEEDS[p.cluster] || []).length} skills the cluster needs · kit ${kitN(p)} of ${KIT.length}</div></div><b style="font-size:24px;color:var(--${mcls(m) === 'ok' ? 'green' : mcls(m) === 'warn' ? 'amber' : 'red'}-ink)">${m}%</b></div>
+        ${due ? `<div class="alert bad"><i data-lucide="shield-alert"></i><div><b>Keep-until date has passed (${fmtD(keepTill(p))}).</b> Record fresh consent below or delete this candidate’s data.</div></div>` : ''}
+        <div class="sl">Must have${document.body.classList.contains('ro') ? '' : ' · tap to change'}</div>
+        ${CHECKS.map(([k, l]) => { const [cc, ic, t] = chk(p.checks[k]); return `<div class="crow"><span class="lbl">${l}${k === 'language' ? `<div class="sub">${langOk(p) ? 'Languages listed meet this rule' : 'Languages listed do not meet this rule yet'}</div>` : ''}</span><button class="badge ${cc} st" data-ck="${k}" aria-label="${l}: ${t}. Change"><i data-lucide="${ic}"></i>${t}</button></div>`; }).join('')}
+        <div class="sl">Kit the engineer brings · ${kitN(p)} of ${KIT.length}</div>
+        <div>${KIT.map(([k, l]) => `<label class="citem"><input type="checkbox" data-kit="${k}" ${p.kit && p.kit[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
         <div class="sl">Profile</div>
         <div class="fgrid">
           <label class="field"><span>Employment type</span>${sel('type', TYPES, p.type, 'data-set="type"')}</label>
-          <label class="field"><span>Cluster</span>${sel('cluster', CLUSTERS.map(([c, h]) => [c, 'C' + c + ' ' + h]), p.cluster, 'data-set="cluster"')}</label>
-          <label class="field"><span>German</span>${sel('de', [['', '—'], ...['A2', 'B1', 'B2', 'C1', 'C2'].map(x => [x, x])], p.de, 'data-set="de"')}</label>
-          <label class="field"><span>English</span>${sel('en', [['', '—'], ...['A2', 'B1', 'B2', 'C1', 'C2'].map(x => [x, x])], p.en, 'data-set="en"')}</label>
+          <label class="field"><span>Cluster</span>${sel('cluster', CLUSTERS.map(([c, h]) => [c, cn(c) + ' ' + h]), p.cluster, 'data-set="cluster"')}</label>
           <label class="field"><span>Driving licence</span>${sel('licence', [['', 'None'], ['B', 'B · no car'], ['B · own car', 'B · own car']], p.licence, 'data-set="licence"')}</label>
           <label class="field"><span>Travel radius (km)</span><input class="inp" type="number" min="0" step="10" value="${p.travel}" data-set="travel"></label>
-          <label class="field"><span>Day rate expectation (€)</span><input class="inp" inputmode="numeric" value="${esc(p.rate)}" data-set="rate" placeholder="${['permanent', 'parttime', 'fixedterm'].includes(p.type) ? 'Salary band in contract' : 'e.g. 300'}"></label>
+          <label class="field"><span>Day rate expectation (€)</span><input class="inp" inputmode="numeric" value="${esc(p.rate)}" data-set="rate" placeholder="${salaried(p.type) ? 'Salary band in contract' : 'e.g. 300'}"></label>
           <label class="field"><span>City</span><input class="inp" value="${esc(p.city)}" data-set="city"></label>
+          <label class="field"><span>Source</span>${sel('src', [...(SOURCES.includes(p.src) ? [] : [[p.src || '', p.src || '—']]), ...SOURCES.map(x => [x, x])], p.src, 'data-set="src"')}</label>
+          ${p.src === 'Agency / partner' ? `<label class="field"><span>Agency or partner name</span><input class="inp" value="${esc(p.agency || '')}" data-set="agency" placeholder="Company name"></label>` : ''}
         </div>
-        <div class="field"><span>Skills</span><div class="mini">${SKILLS.map(s => `<button class="badge ${p.skills.includes(s) ? 'info' : 'neu'}" data-skill="${esc(s)}" aria-pressed="${p.skills.includes(s)}" style="cursor:pointer;border:0;font-size:12px;padding:4px 10px">${p.skills.includes(s) ? '✓ ' : ''}${esc(s)}</button>`).join('')}</div></div>`,
+        ${r ? `<div class="alert ${r[0] === 'bad' ? 'bad' : r[0] === 'warn' ? 'warn' : 'ok'}"><i data-lucide="${r[0] === 'ok' ? 'circle-check' : 'triangle-alert'}"></i><div>${esc(r[1])}.${r[0] === 'bad' ? ' Negotiate, or ask the project manager to approve an exception.' : ''}</div></div>` : ''}
+        <div class="field"><span>Languages</span>
+          ${L.map((x, i) => `<div class="row" style="gap:6px">${sel('ll', [...(LANGS.includes(x.l) ? [] : [[x.l, x.l]]), ...LANGS.map(y => [y, y])], x.l, 'data-lang="' + i + '.l" aria-label="Language ' + (i + 1) + '"')}${sel('lv', LEVELS.map(y => [y, y]), x.lv, 'data-lang="' + i + '.lv" aria-label="Level for ' + esc(x.l) + '"')}<button class="btn sec sm" data-lrm="${i}" aria-label="Remove ${esc(x.l)}"><i data-lucide="x"></i></button></div>`).join('') || '<div class="sub">No languages yet.</div>'}
+          <div><button class="btn sec sm" data-ladd><i data-lucide="plus"></i>Add language</button></div></div>
+        <div class="field"><span>Skills and certificates</span><div class="mini">${SKILLS.map(s => `<button class="badge ${p.skills.includes(s) ? 'info' : 'neu'}" data-skill="${esc(s)}" aria-pressed="${p.skills.includes(s)}" style="cursor:pointer;border:0;font-size:12px;padding:4px 10px">${p.skills.includes(s) ? '✓ ' : ''}${esc(s)}</button>`).join('')}</div></div>
+        <div class="sl">Data protection (GDPR)</div>
+        <div class="fgrid">
+          <label class="field"><span>Consent recorded on</span><input class="inp" type="date" value="${esc(g.consent || '')}" data-g="consent"></label>
+          <label class="field"><span>How</span>${sel('how', [['', '—'], ...['Email', 'Online form', 'LinkedIn message', 'Phone (noted)', 'Agency on the candidate’s behalf'].map(x => [x, x])], g.how || '', 'data-g="how"')}</label>
+          <label class="field"><span>Keep data until</span><input class="inp" type="date" value="${esc(keepTill(p) || '')}" data-g="keep"></label>
+        </div>
+        <div class="sub">Default: 12 months after consent; ${KEEP_M} months after a candidate is rejected or put on hold.${g.consent ? '' : ' <b>No consent recorded yet.</b>'}</div>
+        ${due ? `<div><button class="btn bad sm" data-a="erase"><i data-lucide="trash-2"></i>Delete candidate data</button></div>` : ''}`,
       interview: `
         <label class="field"><span>Interview date and time</span><input class="inp" type="datetime-local" data-iv="when" value="${p.interview?.when || workday(2) + 'T10:00'}"></label>
         <div class="alert info"><i data-lucide="video"></i><div>Booking sends a Teams invite and reminder in production. In the demo it records the slot.</div></div>
@@ -341,28 +453,48 @@ window.CrewWorkforce = function (api) {
         <div class="sl">Scorecard · 1 to 5</div>
         ${SCORECARD.map(([k, l]) => `<div class="crow"><span class="lbl grow">${l}</span><div class="score-sel" role="group" aria-label="${l}">${[1, 2, 3, 4, 5].map(n => `<button data-sc="${k}" data-v="${n}" class="${p.interview?.score?.[k] === n ? 'on' : ''}" aria-pressed="${p.interview?.score?.[k] === n}">${n}</button>`).join('')}</div></div>`).join('')}
         <div class="crow"><b class="grow">Average</b><b>${ivScore(p) ? ivScore(p).toFixed(1) + ' / 5' : '—'}</b></div>`,
+      client: `
+        <div class="alert info"><i data-lucide="building-2"></i><div>The client interviews every engineer before they go on site. Record the slot and the result here; only a pass can be selected.</div></div>
+        <div class="fgrid">
+          <label class="field"><span>Date and time</span><input class="inp" type="datetime-local" data-cl="when" value="${esc(c.when || workday(3) + 'T10:00')}"></label>
+          <label class="field"><span>Client interviewer</span><input class="inp" data-cl="who" value="${esc(c.who || '')}" placeholder="Name and role"></label>
+          <label class="field"><span>Outcome</span>${sel('out', [['pending', 'Waiting for result'], ['pass', 'Passed'], ['fail', 'Not passed']], c.out || 'pending', 'data-cl="out"')}</label>
+        </div>
+        <label class="field"><span>Client feedback</span><textarea class="inp" data-cl="fb" placeholder="What the client said">${esc(c.fb || '')}</textarea></label>
+        ${p.stage === 'shortlist' ? `<button class="btn pri" data-a="bookc"><i data-lucide="calendar-check"></i>Book client interview</button>` : ''}
+        ${c.out === 'fail' && p.stage === 'client' ? `<div class="alert warn"><i data-lucide="info"></i><div>Not passed. Reject with “Failed client interview”, or put on hold for another client.</div></div>` : ''}`,
       notes: `<label class="field"><span>Notes</span><textarea class="inp" data-set="notes" placeholder="Anything the next person should know">${esc(p.notes)}</textarea></label>
         <div class="sl">Timeline</div>${p.log.map(l => `<div class="li2"><span class="pill-n" style="min-width:86px">${fmtD(l.d)}</span><span>${esc(l.t)}</span></div>`).join('')}`
     }[tab];
+    const hb = x => `<span class="badge" style="background:rgba(255,255,255,.14);color:#fff">${x}</span>`;
     openDrawer(`<div class="dhead"><button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button>
-        <div class="row"><span class="av l ${avc(p.name)}">${initials(p.name)}</span><div><div class="h1" style="color:#fff;font-size:22px">${esc(p.name)}</div><div class="sub">${esc(p.city)} · ${clLabel(p.cluster)} · from ${esc(p.src)}</div></div></div>
-        <div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge" style="background:rgba(255,255,255,.14);color:#fff">${STAGE[p.stage] || p.stage}</span><span class="badge" style="background:rgba(255,255,255,.14);color:#fff">${esc(TYPE[p.type])}</span>${p.de ? `<span class="badge" style="background:rgba(255,255,255,.14);color:#fff">DE ${p.de} · EN ${p.en || '—'}</span>` : ''}</div></div>
-      <div class="dtabs" role="tablist">${[['screening', 'Screening'], ['interview', 'Interview'], ['notes', 'Notes and timeline']].map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>
+        <div class="row"><span class="av l ${avc(p.name)}">${initials(p.name)}</span><div><div class="h1" style="color:#fff;font-size:22px">${esc(p.name)}</div><div class="sub">${esc(p.city)} · ${clLabel(p.cluster)} · from ${esc(p.src || '—')}${p.agency ? ' (' + esc(p.agency) + ')' : ''}</div></div></div>
+        <div class="row" style="flex-wrap:wrap;gap:6px">${hb(STAGE[p.stage] || p.stage)}${hb(esc(TYPE[p.type]))}${L.length ? hb(esc(langTxt(p))) : ''}</div></div>
+      <div class="dtabs" role="tablist">${[['screening', 'Screening'], ['interview', 'Interview'], ['client', 'Client interview'], ['notes', 'Notes and timeline']].map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>
       <div class="dbody">${body}</div>
       <div class="dfoot"><select class="inp" id="rejWhy" aria-label="Rejection reason" style="max-width:190px"><option value="">Reject because…</option>${REJECT.map(r => `<option>${r}</option>`).join('')}</select><button class="btn sec" data-a="hold">Hold</button><div class="grow"></div>${stageActs}</div>`, d => {
+      const again = () => { save(); openCandidate(id, tab); api.rerender(true); };
       d.onclick = e => {
         const t = e.target.closest('[data-tab]'); if (t) { openCandidate(id, t.dataset.tab); return; }
         const t2 = e.target.closest('[data-tab2]'); if (t2) { openCandidate(id, t2.dataset.tab2); return; }
-        const ck = e.target.closest('[data-ck]'); if (ck) { const o = ['', 'pass', 'check', 'fail']; const k = ck.dataset.ck; p.checks[k] = o[(o.indexOf(p.checks[k] || '') + 1) % o.length]; save(); openCandidate(id, tab); api.rerender(true); return; }
-        const sk = e.target.closest('[data-skill]'); if (sk) { const s = sk.dataset.skill; p.skills = p.skills.includes(s) ? p.skills.filter(x => x !== s) : [...p.skills, s]; save(); openCandidate(id, tab); api.rerender(true); return; }
-        const sc = e.target.closest('[data-sc]'); if (sc) { p.interview = p.interview || { when: workday(2) + 'T10:00', score: {} }; p.interview.score[sc.dataset.sc] = +sc.dataset.v; save(); openCandidate(id, tab); api.rerender(true); return; }
+        const ck = e.target.closest('[data-ck]'); if (ck) { const o = ['', 'pass', 'check', 'fail']; const k = ck.dataset.ck; p.checks[k] = o[(o.indexOf(p.checks[k] || '') + 1) % o.length]; again(); return; }
+        const sk = e.target.closest('[data-skill]'); if (sk) { const s = sk.dataset.skill; p.skills = p.skills.includes(s) ? p.skills.filter(x => x !== s) : [...p.skills, s]; again(); return; }
+        const sc = e.target.closest('[data-sc]'); if (sc) { p.interview = p.interview || { when: workday(2) + 'T10:00', score: {} }; p.interview.score[sc.dataset.sc] = +sc.dataset.v; again(); return; }
+        if (e.target.closest('[data-ladd]')) { const have = langs(p).map(x => x.l); setLangs(p, [...langs(p), { l: LANGS.find(x => !have.includes(x)) || 'Other', lv: 'B1' }]); again(); return; }
+        const lr = e.target.closest('[data-lrm]'); if (lr) { setLangs(p, langs(p).filter((x, i) => i !== +lr.dataset.lrm)); again(); return; }
         const mv = e.target.closest('[data-mv]'); if (mv && !mv.disabled) { closeDrawer(); moveStage(p, mv.dataset.mv); return; }
         const a = e.target.closest('[data-a]'); if (!a) return;
         if (a.dataset.a === 'book') { p.interview = { when: d.querySelector('[data-iv=when]').value, score: p.interview?.score || {} }; closeDrawer(); moveStage(p, 'interview', true); toast('Interview booked with ' + p.name + ' for ' + new Date(p.interview.when).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '.'); }
+        if (a.dataset.a === 'bookc') { const v = k => d.querySelector('[data-cl=' + k + ']').value; p.client = { when: v('when'), who: v('who'), out: 'pending', fb: v('fb') }; closeDrawer(); moveStage(p, 'client', true); toast('Client interview booked for ' + p.name + ' on ' + new Date(p.client.when).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '.'); }
         if (a.dataset.a === 'hold') { closeDrawer(); moveStage(p, 'hold'); }
+        if (a.dataset.a === 'erase') { if (a.dataset.sure) { closeDrawer(); eraseData(p); } else { a.dataset.sure = 1; a.textContent = 'Click again to delete'; } }
       };
       d.onchange = e => {
-        const s = e.target.closest('[data-set]'); if (s) { const k = s.dataset.set; p[k] = k === 'travel' ? +s.value : s.value; if (k === 'cluster') p.city = p.city || CL[p.cluster]; save(); api.rerender(true); if (['type', 'cluster', 'de', 'en'].includes(k)) openCandidate(id, tab); return; }
+        const s = e.target.closest('[data-set]'); if (s) { const k = s.dataset.set; p[k] = k === 'travel' ? +s.value : s.value; if (k === 'cluster') p.city = p.city || CL[p.cluster]; save(); api.rerender(true); if (['type', 'cluster', 'rate', 'src'].includes(k)) openCandidate(id, tab); return; }
+        const kt = e.target.closest('[data-kit]'); if (kt) { p.kit = Object.assign({}, p.kit, { [kt.dataset.kit]: kt.checked }); again(); return; }
+        const lg = e.target.closest('[data-lang]'); if (lg) { const [i, f] = lg.dataset.lang.split('.'); const L2 = langs(p).map(x => Object.assign({}, x)); L2[+i][f] = lg.value; setLangs(p, L2); again(); return; }
+        const gg = e.target.closest('[data-g]'); if (gg) { p.gdpr = Object.assign({}, p.gdpr, { [gg.dataset.g]: gg.value }); if (gg.dataset.g === 'consent' && gg.value && !(p.gdpr.keep > addM(gg.value, 12))) p.gdpr.keep = addM(gg.value, 12); log(p, gg.dataset.g === 'keep' ? 'Keep-until date set to ' + fmtD(gg.value) : 'Consent updated'); again(); return; }
+        const cl = e.target.closest('[data-cl]'); if (cl) { p.client = Object.assign({ out: 'pending' }, p.client, { [cl.dataset.cl]: cl.value }); if (cl.dataset.cl === 'out') log(p, 'Client interview: ' + { pending: 'waiting for result', pass: 'passed', fail: 'not passed' }[cl.value]); save(); api.rerender(true); if (cl.dataset.cl === 'out') openCandidate(id, tab); return; }
         const iv = e.target.closest('[data-iv]'); if (iv) { p.interview = p.interview || { score: {} }; p.interview.when = iv.value; save(); api.rerender(true); return; }
         if (e.target.id === 'rejWhy' && e.target.value) { p.reject = e.target.value; closeDrawer(); moveStage(p, 'rejected'); }
       };
@@ -434,7 +566,7 @@ window.CrewWorkforce = function (api) {
     </div>
     <div class="toolbar">
       <input class="inp" type="search" placeholder="Search name, city or skill" value="${esc(ef.q)}" data-f="q" aria-label="Search engineers" style="min-width:220px">
-      ${sel('cluster', [['', 'All clusters'], ...CLUSTERS.map(([c, h]) => [c, 'C' + c + ' ' + h])], ef.cluster, 'data-f="cluster" aria-label="Cluster"')}
+      ${sel('cluster', [['', 'All clusters'], ...CLUSTERS.map(([c, h]) => [c, cn(c) + ' ' + h])], ef.cluster, 'data-f="cluster" aria-label="Cluster"')}
       ${sel('type', [['', 'All employment types'], ...TYPES], ef.type, 'data-f="type" aria-label="Employment type"')}
       ${sel('tier', [['', 'All tiers'], ...['Gold', 'Silver', 'Bronze', 'Watch', 'New'].map(t => [t, t])], ef.tier, 'data-f="tier" aria-label="Tier"')}
       ${sel('status', [['', 'Any status'], ['Ready', 'Ready'], ['Paused', 'Paused'], ['Blocked', 'Blocked'], ['Briefing due', 'Briefing due'], ['Renewal due', 'Renewal due']], ef.status, 'data-f="status" aria-label="Status"')}
@@ -452,7 +584,7 @@ window.CrewWorkforce = function (api) {
   function openBriefing() {
     openDrawer(`<div class="dhead"><button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button><div class="sl" style="color:var(--slate-text)">Engineer directory</div><div class="h1" style="color:#fff;font-size:24px">Send change briefing</div><div class="sub">Engineers must acknowledge it before their next dispatch.</div></div>
       <div class="dbody"><label class="field"><span>Title</span><input class="inp" id="bT" placeholder="e.g. New PPE rule for data centres"></label>
-      <label class="field"><span>Send to</span>${sel('to', [['', 'All active engineers'], ...CLUSTERS.map(([c, h]) => [c, 'C' + c + ' ' + h + ' only'])], '', 'id="bTo"')}</label>
+      <label class="field"><span>Send to</span>${sel('to', [['', 'All active engineers'], ...CLUSTERS.map(([c, h]) => [c, cn(c) + ' ' + h + ' only'])], '', 'id="bTo"')}</label>
       <label class="field"><span>What changes</span><textarea class="inp" placeholder="Short and specific. Link the SOP from the Knowledge base when it exists."></textarea></label></div>
       <div class="dfoot"><button class="btn sec" data-close>Cancel</button><button class="btn pri" id="bGo"><i data-lucide="send"></i>Send</button></div>`, d => {
       d.querySelector('#bGo').onclick = () => {
@@ -496,7 +628,7 @@ window.CrewWorkforce = function (api) {
     <div class="g3">
       <section class="card" style="padding:8px 16px"><h2 class="h3" style="padding:8px 0 2px">Recent jobs</h2>${e.recent.length ? e.recent.map(j => `<div class="li2"><span class="mono">${esc(j.id)}</span><span class="stars" aria-label="${j.s} of 5 stars">${'★'.repeat(j.s)}<span style="opacity:.3">${'★'.repeat(5 - j.s)}</span></span><span class="sub grow">${esc(j.n)}</span></div>`).join('') : '<div class="sub" style="padding:8px 0">No jobs yet. Dispatch arrives in phase 4.</div>'}</section>
       <section class="card" style="padding:8px 16px"><h2 class="h3" style="padding:8px 0 2px">Profile</h2>
-        <div class="li2"><span class="sub grow">Languages</span><span>DE ${p.de || '—'} · EN ${p.en || '—'}</span></div>
+        <div class="li2"><span class="sub grow">Languages</span><span>${esc(langTxt(p)) || '—'}</span></div>
         <div class="li2"><span class="sub grow">Driving licence</span><span>${esc(p.licence || 'None')}</span></div>
         <div class="li2"><span class="sub grow">Travel radius</span><span>${p.travel} km</span></div>
         <div class="li2"><span class="sub grow">${['permanent', 'parttime', 'fixedterm', 'retainer'].includes(p.type) ? 'Pay' : 'Day rate'}</span><span>${p.rate ? '€ ' + esc(p.rate) : 'Per contract'}</span></div></section>
